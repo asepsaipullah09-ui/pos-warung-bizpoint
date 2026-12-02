@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard — Warkop Mang Ujang</title>
+  <link rel="icon" type="image/png" href="images/branding/logo-hijau.png" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/kasir.css" />
+  <link rel="stylesheet" href="css/owner.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img
+        src="images/branding/logo-putih.png"
+        alt="Logo Warkop Mang Ujang"
+        class="topbar-brand-logo"
+      />
+      <div>
+        <h1>Warkop Mang Ujang</h1>
+        <span class="subtitle">Manajemen Stok, Harga & Laporan Keuangan</span>
+      </div>
+    </div>
+
+    <nav class="kasir-nav-tabs">
+      <button class="tab-btn active" onclick="switchOwnerTab('inventoryTab', this)">Kelola Menu & Stok</button>
+      <button class="tab-btn" onclick="switchOwnerTab('reportTab', this)">Laporan Penjualan</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="btn btn-logout" onclick="logoutUser()">Keluar</button>
+    </div>
+  </header>
+
+  <main class="owner-container">
+    <!-- KPI RINGKASAN -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Omzet Hari Ini</div>
+        <div id="kpiOmzet" class="kpi-value">Rp0</div>
+        <div class="kpi-sub">Akumulasi seluruh transaksi masuk</div>
+      </div>
+      <div class="kpi-card profit">
+        <div class="kpi-label">Estimasi Laba Bersih</div>
+        <div id="kpiProfit" class="kpi-value" style="color: var(--success);">Rp0</div>
+        <div class="kpi-sub">Omzet dikurangi harga modal barang</div>
+      </div>
+      <div class="kpi-card orders">
+        <div class="kpi-label">Total Transaksi</div>
+        <div id="kpiOrders" class="kpi-value">0</div>
+        <div class="kpi-sub">Struk tercatat di sistem</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-label">Perlu Restok / Expired</div>
+        <div id="kpiAlertCount" class="kpi-value" style="color: var(--danger);">0 Item</div>
+        <div class="kpi-sub">Stok &le; batas minimal atau expired</div>
+      </div>
+    </section>
+
+    <!-- BANNER PERINGATAN STOK MENIPIS -->
+    <section id="lowStockBanner" class="alert-banner">
+      <h4>Peringatan Stok Menipis (Segera Kulakan):</h4>
+      <div id="lowStockTags" class="alert-tags"></div>
+    </section>
+
+    <!-- TAB 1: KELOLA MENU & STOK -->
+    <section id="inventoryTab" class="tab-section active">
+      <div class="owner-panel">
+        <div class="panel-toolbar">
+          <div class="filter-row">
+            <select id="ownerCatFilter" class="form-control" style="width: auto;" onchange="renderOwnerMenuTable()">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Mie Instan">Mie Instan</option>
+              <option value="Minuman & Kopi">Minuman & Kopi</option>
+              <option value="Rokok">Rokok</option>
+              <option value="Kelontongan">Kelontongan</option>
+              <option value="Obat">Obat</option>
+            </select>
+            <input
+              type="text"
+              id="ownerSearch"
+              class="form-control"
+              style="width: 240px;"
+              placeholder="Cari kode atau nama barang..."
+              oninput="renderOwnerMenuTable()"
+            />
+          </div>
+
+          <div class="filter-row">
+            <button class="btn btn-outline" onclick="handleResetDemo()">Reset Data Awal</button>
+            <button class="btn btn-primary" onclick="openMenuModal()">+ Tambah Barang Baru</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="owner-table">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Foto</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Stok (Min)</th>
+                <th>Modal</th>
+                <th>Harga Jual</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ownerMenuBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LAPORAN PENJUALAN -->
+    <section id="reportTab" class="tab-section">
+      <div class="owner-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h3>Rekap Transaksi & Keuntungan</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Rincian omzet, modal, dan profit per transaksi.</p>
+          </div>
+          <button class="btn btn-primary" onclick="exportSalesCSV()">Download Laporan CSV (Excel)</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="owner-table">
+            <thead>
+              <tr>
+                <th>No. Order</th>
+                <th>Waktu</th>
+                <th>Layanan</th>
+                <th>Item Terjual</th>
+                <th>Metode</th>
+                <th>Omzet</th>
+                <th>Est. Profit</th>
+              </tr>
+            </thead>
+            <tbody id="ownerReportBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT BARANG -->
+  <div id="menuFormModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="menuModalTitle">Tambah Barang Baru</h3>
+        <button class="modal-close" onclick="closeOwnerModal('menuFormModal')">&times;</button>
+      </div>
+
+      <form id="menuForm">
+        <input type="hidden" id="editItemId" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fNama">Nama Barang</label>
+            <input type="text" id="fNama" class="form-control" required placeholder="Contoh: Indomie Aceh" />
+          </div>
+          <div class="form-group">
+            <label for="fKategori">Kategori</label>
+            <select id="fKategori" class="form-control" onchange="adjustFormFieldsByCategory()">
+              <option value="Mie Instan">Mie Instan</option>
+              <option value="Minuman & Kopi">Minuman & Kopi</option>
+              <option value="Rokok">Rokok</option>
+              <option value="Kelontongan">Kelontongan</option>
+              <option value="Obat">Obat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fGambar">Gambar Produk (Opsional)</label>
+          <input
+            type="text"
+            id="fGambar"
+            class="form-control"
+            placeholder="images/menu/mie-instan.jpg"
+          />
+          <small>Letakkan gambar di folder images/menu, lalu masukkan path-nya.</small>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fSatuan">Satuan Jual</label>
+            <input type="text" id="fSatuan" class="form-control" required placeholder="Pcs / Bungkus / Sachet" />
+          </div>
+          <div class="form-group">
+            <label for="fIsi">Isi per Pack/Slop</label>
+            <input type="number" id="fIsi" class="form-control" value="1" min="1" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fStok">Stok Saat Ini</label>
+            <input type="number" id="fStok" class="form-control" step="0.1" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="fStokMin">Batas Stok Minimal</label>
+            <input type="number" id="fStokMin" class="form-control" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fModal">Harga Modal (Rp)</label>
+            <input type="number" id="fModal" class="form-control" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="fHargaMentah">Harga Jual Utama / Mentah (Rp)</label>
+            <input type="number" id="fHargaMentah" class="form-control" min="0" required />
+          </div>
+        </div>
+
+        <!-- Opsi Khusus Mie / Minuman Seduh -->
+        <div id="cookFields" class="form-row-2">
+          <div class="form-group">
+            <label for="fHargaMasak">Harga Masak / Seduh (Rp)</label>
+            <input type="number" id="fHargaMasak" class="form-control" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="fHargaTelur">Harga Masak + Telur (Rp)</label>
+            <input type="number" id="fHargaTelur" class="form-control" min="0" value="0" />
+          </div>
+        </div>
+
+        <!-- Opsi Khusus Rokok Eceran -->
+        <div id="eceranField" class="form-group" style="display: none;">
+          <label for="fHargaEceran">Harga Eceran Per Batang (Isi 0 jika tidak diecer)</label>
+          <input type="number" id="fHargaEceran" class="form-control" min="0" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="fStatus">Status Ketersediaan</label>
+          <select id="fStatus" class="form-control">
+            <option value="Aktif">Aktif (Tersedia di Kasir)</option>
+            <option value="Expired / Tidak Tersedia">Expired / Tidak Tersedia</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+          Simpan Data Barang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RESTOK CEPAT -->
+  <div id="restockModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3 id="restockTitle">Tambah Stok</h3>
+        <button class="modal-close" onclick="closeOwnerModal('restockModal')">&times;</button>
+      </div>
+      <input type="hidden" id="restockItemId" />
+      <div class="form-group">
+        <label for="restockAmount">Jumlah Tambahan Stok Masuk</label>
+        <input type="number" id="restockAmount" class="form-control" min="1" value="10" />
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="confirmRestock()">
+        Konfirmasi Restok
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/owner.js"></script>
+</body>
+</html>

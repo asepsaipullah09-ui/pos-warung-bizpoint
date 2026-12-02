@@ -1,0 +1,469 @@
+/* ============================================================================
+   Layout 2 Kolom POS Kasir, Grid Menu, Denah Meja & Struk Digital
+   ============================================================================ */
+
+.kasir-nav-tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.3rem;
+  border-radius: var(--radius-sm);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-btn.active {
+  background: #ffffff;
+  color: var(--primary);
+}
+
+.tab-section {
+  display: none;
+}
+
+.tab-section.active {
+  display: block;
+}
+
+/* --- LAYOUT 2 KOLOM POS --- */
+.pos-container {
+  display: grid;
+  grid-template-columns: 1fr 390px;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* --- KOLOM KIRI: KATALOG --- */
+.catalog-panel {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cat-pill {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
+  color: var(--text-dark);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cat-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.search-box {
+  min-width: 220px;
+  flex: 1;
+  max-width: 300px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.menu-card {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.menu-image {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto 0.7rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.menu-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-card-content {
+  flex: 1;
+}
+
+.menu-card:hover:not(.disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+
+.menu-card.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f1f5f9;
+}
+
+.menu-cat-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.menu-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin: 0.25rem 0 0.4rem;
+}
+
+.menu-price-info {
+  font-size: 0.84rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.menu-sub-price {
+  font-size: 0.76rem;
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+
+.menu-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+/* --- KOLOM KANAN: KERANJANG --- */
+.cart-panel {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 76px;
+}
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.85rem;
+}
+
+.cart-items {
+  max-height: 290px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  padding-right: 0.25rem;
+}
+
+.cart-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2rem 1rem;
+  font-size: 0.88rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-item-info strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.cart-item-variant {
+  display: inline-block;
+  font-size: 0.75rem;
+  background: var(--warning-bg);
+  color: var(--accent-hover);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.cart-item-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 0.15rem;
+}
+
+.cart-qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.cart-summary {
+  background: var(--bg-subtle);
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.9rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
+.summary-row.total {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary);
+  border-top: 1px dashed var(--border);
+  padding-top: 0.45rem;
+  margin-top: 0.45rem;
+  margin-bottom: 0;
+}
+
+/* --- PILIHAN VARIAN DI MODAL --- */
+.variant-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.variant-radio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.variant-radio:has(input:checked) {
+  border-color: var(--primary);
+  background: #eef5f0;
+}
+
+.variant-radio input {
+  margin-right: 0.6rem;
+}
+
+/* --- DENAH MEJA & RIWAYAT --- */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.table-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-card.occupied {
+  border-color: var(--accent);
+  background: #fffbeb;
+}
+
+.table-card.empty {
+  border-color: var(--success);
+}
+
+.data-table-wrap {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+table.pos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+table.pos-table th,
+table.pos-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+table.pos-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+}
+
+/* --- STRUK DIGITAL --- */
+.receipt-paper {
+  background: #fff;
+  border: 1px dashed #94a3b8;
+  padding: 1.15rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #0f172a;
+}
+
+.receipt-center {
+  text-align: center;
+}
+
+.receipt-line {
+  border-top: 1px dashed #94a3b8;
+  margin: 0.55rem 0;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 960px) {
+  .pos-container {
+    grid-template-columns: 1fr;
+  }
+  .cart-panel {
+    position: static;
+  }
+}
+
+@media (min-width: 961px) {
+  .tab-section.active#posTab {
+    height: calc(100vh - 74px);
+  }
+
+  #posTab .pos-container {
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .catalog-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .menu-grid {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  .cart-panel {
+    height: 100%;
+    min-height: 0;
+    position: static;
+    overflow-y: auto;
+  }
+
+  .cart-items {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 960px) {
+  #posTab .pos-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .menu-grid {
+    overflow: visible;
+  }
+
+  .cart-panel {
+    height: auto;
+    overflow: visible;
+  }
+}

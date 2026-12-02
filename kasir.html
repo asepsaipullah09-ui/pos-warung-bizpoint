@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir POS — Warkop Mang Ujang</title>
+  <link rel="icon" type="image/png" href="images/branding/logo-hijau.png" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/kasir.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img
+        src="images/branding/logo-putih.png"
+        alt="Logo Warkop Mang Ujang"
+        class="topbar-brand-logo"
+      />
+      <div>
+        <h1>Warkop Mang Ujang</h1>
+        <span class="subtitle">Sistem Kasir & Antrean Foodcourt</span>
+      </div>
+    </div>
+
+    <nav class="kasir-nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('posTab', this)">Transaksi POS</button>
+      <button class="tab-btn" onclick="switchTab('tablesTab', this)">Denah Meja (12)</button>
+      <button class="tab-btn" onclick="switchTab('historyTab', this)">Riwayat Hari Ini</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="btn btn-logout" onclick="logoutUser()">Keluar</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: TRANSAKSI POS -->
+  <section id="posTab" class="tab-section active">
+    <div class="pos-container">
+      <!-- KIRI: KATALOG MENU -->
+      <div class="catalog-panel">
+        <div class="catalog-toolbar">
+          <div id="categoryPills" class="category-pills">
+            <button class="cat-pill active" onclick="filterCategory('Semua', this)">Semua</button>
+            <button class="cat-pill" onclick="filterCategory('Mie Instan', this)">Mie Instan</button>
+            <button class="cat-pill" onclick="filterCategory('Minuman & Kopi', this)">Minuman & Kopi</button>
+            <button class="cat-pill" onclick="filterCategory('Rokok', this)">Rokok</button>
+            <button class="cat-pill" onclick="filterCategory('Kelontongan', this)">Kelontongan</button>
+            <button class="cat-pill" onclick="filterCategory('Obat', this)">Obat</button>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            class="form-control search-box"
+            placeholder="Cari nama barang / kopi / mie..."
+            oninput="renderMenuGrid()"
+          />
+        </div>
+
+        <div id="menuGrid" class="menu-grid"></div>
+      </div>
+
+      <!-- KANAN: KERANJANG & PEMBAYARAN -->
+      <aside class="cart-panel">
+        <div class="cart-header">
+          <h3>Pesanan Aktif</h3>
+          <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.78rem;" onclick="clearCart()">
+            Kosongkan
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="serviceType">Jenis Layanan & Meja</label>
+          <select id="serviceType" class="form-control" onchange="toggleTableSelect()">
+            <option value="Dine-in">Dine-in (Makan di Foodcourt)</option>
+            <option value="Takeaway">Takeaway / Bawa Pulang</option>
+          </select>
+        </div>
+
+        <div id="tableSelectGroup" class="form-group">
+          <label for="tableSelect">Pilih Nomor Meja</label>
+          <select id="tableSelect" class="form-control"></select>
+        </div>
+
+        <div id="cartItems" class="cart-items">
+          <div class="cart-empty">Belum ada item dipilih.<br />Klik produk di sebelah kiri untuk menambahkan.</div>
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Total Item</span>
+            <strong id="totalQty">0 item</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total Tagihan</span>
+            <span id="totalPrice">Rp0</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentMethod">Metode Pembayaran</label>
+          <select id="paymentMethod" class="form-control" onchange="toggleCashInput()">
+            <option value="Tunai">Tunai (Cash)</option>
+            <option value="QRIS">QRIS / Transfer</option>
+          </select>
+        </div>
+
+        <div id="cashInputGroup" class="form-group">
+          <label for="cashReceived">Uang Diterima (Rp)</label>
+          <input
+            type="number"
+            id="cashReceived"
+            class="form-control"
+            placeholder="Contoh: 20000"
+            oninput="updateChange()"
+          />
+          <div style="display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.85rem;">
+            <span>Kembalian:</span>
+            <strong id="changeAmount" style="color: var(--success);">Rp0</strong>
+          </div>
+        </div>
+
+        <button id="checkoutBtn" class="btn btn-primary" style="width: 100%; padding: 0.75rem;" onclick="processCheckout()" disabled>
+          Bayar & Kirim Pesanan
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: DENAH MEJA FOODCOURT -->
+  <section id="tablesTab" class="tab-section">
+    <div class="page-container">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2>Status Meja Foodcourt Warkop Mang Ujang</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Kosongkan meja setelah pelanggan selesai makan/minum.</p>
+        </div>
+      </div>
+      <div id="tablesGrid" class="tables-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RIWAYAT TRANSAKSI -->
+  <section id="historyTab" class="tab-section">
+    <div class="page-container">
+      <h2>Riwayat Transaksi Hari Ini</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Pantau status masak dapur dan cetak ulang struk pelanggan.</p>
+      <div class="data-table-wrap">
+        <table class="pos-table">
+          <thead>
+            <tr>
+              <th>No. Order</th>
+              <th>Waktu</th>
+              <th>Layanan</th>
+              <th>Detail Item</th>
+              <th>Total</th>
+              <th>Status Dapur</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL PILIH VARIAN (MENTAH / MASAK / TELUR / ECERAN) -->
+  <div id="variantModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalItemName">Pilih Varian</h3>
+        <button class="modal-close" onclick="closeModal('variantModal')">&times;</button>
+      </div>
+      <div id="variantOptions" class="variant-options"></div>
+      <div id="noteInputGroup" class="form-group">
+        <label for="itemNote">Catatan untuk Dapur (Opsional)</label>
+        <input type="text" id="itemNote" class="form-control" placeholder="Contoh: Pedas sedang, es sedikit..." />
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="confirmAddVariant()">
+        Tambahkan ke Keranjang
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL STRUK DIGITAL -->
+  <div id="receiptModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Struk Pembayaran</h3>
+        <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+      <div id="receiptContent" class="receipt-paper"></div>
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button class="btn btn-outline" style="flex: 1;" onclick="window.print()">Cetak Struk</button>
+        <button class="btn btn-primary" style="flex: 1;" onclick="closeModal('receiptModal')">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/kasir.js"></script>
+</body>
+</html>

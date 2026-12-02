@@ -1,0 +1,199 @@
+/* ============================================================================
+   Styling Kitchen Display System (KDS) Dapur & Barista Warkop Mang Ujang
+   ============================================================================ */
+
+.kds-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.kds-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 5px solid var(--border);
+}
+
+.stat-card.waiting { border-left-color: var(--accent); }
+.stat-card.cooking { border-left-color: var(--info); }
+.stat-card.done    { border-left-color: var(--success); }
+
+.stat-card span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stat-card strong {
+  font-size: 1.65rem;
+  color: var(--text-dark);
+}
+
+.kds-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.kds-filter-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.kds-filter-btn {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-dark);
+}
+
+.kds-filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* --- GRID TIKET PESANAN --- */
+.tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.15rem;
+}
+
+.ticket-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border-top: 6px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.ticket-card.status-Dimasak {
+  border-top-color: var(--info);
+}
+
+.ticket-card.status-Selesai {
+  border-top-color: var(--success);
+  opacity: 0.85;
+}
+
+.ticket-header {
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.ticket-id {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.ticket-table {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.ticket-time {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.ticket-body {
+  padding: 1rem 1.1rem;
+  flex: 1;
+}
+
+.kitchen-item-row {
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.kitchen-item-row:last-child {
+  border-bottom: none;
+}
+
+.kitchen-item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.kitchen-qty-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+
+.kitchen-variant-label {
+  font-size: 0.8rem;
+  color: var(--accent-hover);
+  font-weight: 600;
+  margin-left: 2.1rem;
+}
+
+.kitchen-note-box {
+  margin-top: 0.3rem;
+  margin-left: 2.1rem;
+  background: var(--warning-bg);
+  color: #92400e;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ticket-footer {
+  padding: 0.85rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.empty-kds {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 768px) {
+  .kds-stats {
+    grid-template-columns: 1fr;
+  }
+}

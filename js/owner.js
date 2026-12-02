@@ -1,0 +1,344 @@
+// ============================================================================
+// Logika Dashboard Owner: KPI Profit, Peringatan Stok, CRUD Menu & Export CSV
+// ============================================================================
+
+requireRole('owner');
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function switchOwnerTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btnEl.classList.add('active');
+
+  if (tabId === 'reportTab') renderSalesReport();
+}
+
+function closeOwnerModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// --- HITUNG KPI & ALERT STOK ---
+function refreshOwnerDashboard() {
+  const menuList = getMenu();
+  const orders = getOrders();
+
+  // Hitung omzet & estimasi laba bersih
+  let totalOmzet = 0;
+  let totalModal = 0;
+
+  orders.forEach((order) => {
+    totalOmzet += order.total;
+    order.items.forEach((item) => {
+      const refMenu = menuList.find((m) => m.id === item.itemId);
+      const unitModal = refMenu ? refMenu.modal * item.pengurangStok : 0;
+      totalModal += unitModal * item.qty;
+    });
+  });
+
+  const estProfit = Math.max(0, totalOmzet - totalModal);
+
+  // Cari barang stok menipis atau expired
+  const lowStockItems = menuList.filter((m) => m.status === 'Aktif' && m.stok <= m.stokMin);
+  const expiredItems = menuList.filter((m) => m.status !== 'Aktif');
+
+  document.getElementById('kpiOmzet').textContent = formatRupiah(totalOmzet);
+  document.getElementById('kpiProfit').textContent = formatRupiah(estProfit);
+  document.getElementById('kpiOrders').textContent = `${orders.length} Transaksi`;
+  document.getElementById('kpiAlertCount').textContent = `${lowStockItems.length + expiredItems.length} Item`;
+
+  const banner = document.getElementById('lowStockBanner');
+  const tagsBox = document.getElementById('lowStockTags');
+  if (lowStockItems.length > 0) {
+    banner.classList.add('show');
+    tagsBox.innerHTML = lowStockItems
+      .map((i) => `<span class="alert-tag">${i.nama} (Sisa: ${i.stok} / Min: ${i.stokMin})</span>`)
+      .join('');
+  } else {
+    banner.classList.remove('show');
+  }
+
+  renderOwnerMenuTable();
+  renderSalesReport();
+}
+
+// --- RENDER TABEL INVENTARIS MENU ---
+function renderOwnerMenuTable() {
+  const tbody = document.getElementById('ownerMenuBody');
+  const catFilter = document.getElementById('ownerCatFilter').value;
+  const keyword = document.getElementById('ownerSearch').value.trim().toLowerCase();
+  const menuList = getMenu();
+
+  const filtered = menuList.filter((item) => {
+    const matchCat = catFilter === 'Semua' || item.kategori === catFilter;
+    const matchKey =
+      item.nama.toLowerCase().includes(keyword) || item.id.toLowerCase().includes(keyword);
+    return matchCat && matchKey;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Data barang tidak ditemukan.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((m) => {
+      const isLow = m.status === 'Aktif' && m.stok <= m.stokMin;
+      const isExpired = m.status !== 'Aktif';
+      const imagePath = getMenuImagePath(m);
+      const fallbackImage = getMenuFallbackImagePath(m);
+
+      let hargaDetail = `Mentah: <strong>${formatRupiah(m.hargaMentah)}</strong>`;
+      if (m.hargaMasak > 0) hargaDetail += `<br /><small>Masak: ${formatRupiah(m.hargaMasak)}</small>`;
+      if (m.hargaTelur > 0) hargaDetail += `<br /><small>+Telur: ${formatRupiah(m.hargaTelur)}</small>`;
+      if (m.hargaEceran > 0) hargaDetail += `<br /><small>Eceran: ${formatRupiah(m.hargaEceran)}/btg</small>`;
+
+      const statusBadge = isExpired
+        ? `<span class="badge badge-danger">Expired</span>`
+        : isLow
+        ? `<span class="badge badge-warning">Menipis</span>`
+        : `<span class="badge badge-success">Aktif</span>`;
+
+      return `
+        <tr>
+          <td><strong>${m.id}</strong></td>
+          <td>
+            <img
+              class="owner-product-image"
+              src="${imagePath}"
+              alt="Foto ${m.nama}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${fallbackImage}'"
+            />
+          </td>
+          <td><strong>${m.nama}</strong><br /><small style="color:var(--text-muted);">${m.satuan} (Isi ${m.isi})</small></td>
+          <td>${m.kategori}</td>
+          <td>
+            <strong style="color:${isLow ? 'var(--danger)' : 'inherit'};">
+              ${Number(m.stok).toFixed(m.stok % 1 === 0 ? 0 : 1)}
+            </strong>
+            <small style="color:var(--text-muted);"> / min ${m.stokMin}</small>
+          </td>
+          <td>${formatRupiah(m.modal)}</td>
+          <td>${hargaDetail}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-primary btn-xs" onclick="openRestockModal('${m.id}')">+ Stok</button>
+              <button class="btn btn-outline btn-xs" onclick="openMenuModal('${m.id}')">Edit</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteMenuItem('${m.id}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+// --- FORM TAMBAH / EDIT BARANG ---
+function adjustFormFieldsByCategory() {
+  const cat = document.getElementById('fKategori').value;
+  document.getElementById('cookFields').style.display =
+    cat === 'Mie Instan' || cat === 'Minuman & Kopi' ? 'grid' : 'none';
+  document.getElementById('eceranField').style.display = cat === 'Rokok' ? 'block' : 'none';
+}
+
+function openMenuModal(itemId = null) {
+  const form = document.getElementById('menuForm');
+  form.reset();
+  document.getElementById('editItemId').value = itemId || '';
+
+  if (itemId) {
+    const item = getMenu().find((m) => m.id === itemId);
+    if (!item) return;
+    document.getElementById('menuModalTitle').textContent = `Edit Barang (${item.id})`;
+    document.getElementById('fNama').value = item.nama;
+    document.getElementById('fKategori').value = item.kategori;
+    document.getElementById('fGambar').value = item.gambar || '';
+    document.getElementById('fSatuan').value = item.satuan;
+    document.getElementById('fIsi').value = item.isi;
+    document.getElementById('fStok').value = item.stok;
+    document.getElementById('fStokMin').value = item.stokMin;
+    document.getElementById('fModal').value = item.modal;
+    document.getElementById('fHargaMentah').value = item.hargaMentah;
+    document.getElementById('fHargaMasak').value = item.hargaMasak || 0;
+    document.getElementById('fHargaTelur').value = item.hargaTelur || 0;
+    document.getElementById('fHargaEceran').value = item.hargaEceran || 0;
+    document.getElementById('fStatus').value = item.status;
+  } else {
+    document.getElementById('menuModalTitle').textContent = 'Tambah Barang Baru';
+  }
+
+  adjustFormFieldsByCategory();
+  document.getElementById('menuFormModal').classList.add('active');
+}
+
+document.getElementById('menuForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const editId = document.getElementById('editItemId').value;
+  const kategori = document.getElementById('fKategori').value;
+  const hargaMasak = Number(document.getElementById('fHargaMasak').value || 0);
+  const gambar = document.getElementById('fGambar').value.trim();
+
+  if (gambar && !isValidMenuImagePath(gambar)) {
+    showToast('Gunakan path gambar seperti images/menu/nama-gambar.jpg');
+    return;
+  }
+
+  const payload = {
+    nama: document.getElementById('fNama').value.trim(),
+    kategori,
+    gambar,
+    satuan: document.getElementById('fSatuan').value.trim(),
+    isi: Number(document.getElementById('fIsi').value || 1),
+    stok: Number(document.getElementById('fStok').value || 0),
+    stokMin: Number(document.getElementById('fStokMin').value || 0),
+    modal: Number(document.getElementById('fModal').value || 0),
+    modalEceran: 0,
+    hargaMentah: Number(document.getElementById('fHargaMentah').value || 0),
+    hargaMasak: kategori === 'Mie Instan' || kategori === 'Minuman & Kopi' ? hargaMasak : 0,
+    hargaTelur: kategori === 'Mie Instan' ? Number(document.getElementById('fHargaTelur').value || 0) : 0,
+    hargaEceran: kategori === 'Rokok' ? Number(document.getElementById('fHargaEceran').value || 0) : 0,
+    bisaMasak: (kategori === 'Mie Instan' || kategori === 'Minuman & Kopi') && hargaMasak > 0,
+    status: document.getElementById('fStatus').value
+  };
+
+  const menuList = getMenu();
+  if (editId) {
+    const idx = menuList.findIndex((m) => m.id === editId);
+    if (idx > -1) {
+      menuList[idx] = { ...menuList[idx], ...payload };
+      showToast(`Data ${payload.nama} diperbarui!`);
+    }
+  } else {
+    const prefixMap = {
+      'Mie Instan': 'MMK',
+      'Minuman & Kopi': 'MMK',
+      Rokok: 'RKK',
+      Kelontongan: 'KLT',
+      Obat: 'OBT'
+    };
+    const newId = `${prefixMap[kategori] || 'BRG'}-${String(menuList.length + 1).padStart(3, '0')}`;
+    menuList.unshift({ id: newId, ...payload });
+    showToast(`Barang baru ${payload.nama} ditambahkan!`);
+  }
+
+  saveMenu(menuList);
+  closeOwnerModal('menuFormModal');
+  refreshOwnerDashboard();
+});
+
+// --- RESTOK CEPAT & HAPUS ---
+function openRestockModal(itemId) {
+  const item = getMenu().find((m) => m.id === itemId);
+  if (!item) return;
+  document.getElementById('restockItemId').value = item.id;
+  document.getElementById('restockTitle').textContent = `Restok: ${item.nama}`;
+  document.getElementById('restockAmount').value = item.isi || 10;
+  document.getElementById('restockModal').classList.add('active');
+}
+
+function confirmRestock() {
+  const id = document.getElementById('restockItemId').value;
+  const addQty = Number(document.getElementById('restockAmount').value || 0);
+  if (addQty <= 0) return;
+
+  const menuList = getMenu();
+  const target = menuList.find((m) => m.id === id);
+  if (target) {
+    target.stok = Number((target.stok + addQty).toFixed(2));
+    if (target.stok > 0 && target.status !== 'Aktif') target.status = 'Aktif';
+    saveMenu(menuList);
+    showToast(`Stok ${target.nama} bertambah +${addQty}!`);
+  }
+
+  closeOwnerModal('restockModal');
+  refreshOwnerDashboard();
+}
+
+function deleteMenuItem(itemId) {
+  const menuList = getMenu();
+  const target = menuList.find((m) => m.id === itemId);
+  if (!target) return;
+
+  if (!confirm(`Yakin ingin menghapus "${target.nama}" dari katalog?`)) return;
+
+  const updated = menuList.filter((m) => m.id !== itemId);
+  saveMenu(updated);
+  refreshOwnerDashboard();
+  showToast(`${target.nama} dihapus.`);
+}
+
+// --- LAPORAN PENJUALAN & EXPORT CSV ---
+function renderSalesReport() {
+  const tbody = document.getElementById('ownerReportBody');
+  const orders = getOrders();
+  const menuList = getMenu();
+
+  if (orders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Belum ada transaksi penjualan tercatat.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = orders
+    .map((o) => {
+      let orderModal = 0;
+      o.items.forEach((i) => {
+        const ref = menuList.find((m) => m.id === i.itemId);
+        orderModal += (ref ? ref.modal * i.pengurangStok : 0) * i.qty;
+      });
+      const profit = Math.max(0, o.total - orderModal);
+      const detailText = o.items.map((i) => `${i.qty}x ${i.nama} (${i.varian})`).join(', ');
+
+      return `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.tanggal} ${o.waktu}</td>
+          <td>${o.meja}</td>
+          <td>${detailText}</td>
+          <td>${o.metodeBayar}</td>
+          <td><strong>${formatRupiah(o.total)}</strong></td>
+          <td style="color:var(--success); font-weight:700;">+${formatRupiah(profit)}</td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function exportSalesCSV() {
+  const orders = getOrders();
+  if (orders.length === 0) {
+    showToast('Belum ada data transaksi untuk diexport!');
+    return;
+  }
+
+  const rows = [['No Order', 'Tanggal', 'Waktu', 'Layanan', 'Metode Bayar', 'Total Omzet', 'Status Dapur']];
+  orders.forEach((o) => {
+    rows.push([o.id, o.tanggal, o.waktu, o.meja, o.metodeBayar, o.total, o.statusDapur]);
+  });
+
+  const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+  const link = document.createElement('a');
+  link.setAttribute('href', encodeURI(csvContent));
+  link.setAttribute('download', `Laporan_Warkop_Mang_Ujang_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('Laporan CSV berhasil diunduh!');
+}
+
+function handleResetDemo() {
+  if (!confirm('Reset seluruh stok, transaksi, dan meja kembali ke kondisi awal demo?')) return;
+  resetAllData();
+  refreshOwnerDashboard();
+  showToast('Seluruh data berhasil direset ke kondisi awal!');
+}
+
+// --- INISIALISASI HALAMAN OWNER ---
+refreshOwnerDashboard();

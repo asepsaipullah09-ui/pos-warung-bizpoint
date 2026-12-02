@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapur & Barista — Warkop Mang Ujang</title>
+  <link rel="icon" type="image/png" href="images/branding/logo-hijau.png" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/dapur.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img
+        src="images/branding/logo-putih.png"
+        alt="Logo Warkop Mang Ujang"
+        class="topbar-brand-logo"
+      />
+      <div>
+        <h1>Kitchen Display System (KDS)</h1>
+        <span class="subtitle">Antrean Masak Mie Instan & Seduh Minuman</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-logout" onclick="logoutUser()">Keluar</button>
+    </div>
+  </header>
+
+  <main class="kds-container">
+    <!-- STATISTIK ANTREAN -->
+    <section class="kds-stats">
+      <div class="stat-card waiting">
+        <div>
+          <span>Menunggu Dimasak</span>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Pesanan baru dari kasir</div>
+        </div>
+        <strong id="countWaiting">0</strong>
+      </div>
+      <div class="stat-card cooking">
+        <div>
+          <span>Sedang Dimasak / Diseduh</span>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Sedang diproses di dapur</div>
+        </div>
+        <strong id="countCooking">0</strong>
+      </div>
+      <div class="stat-card done">
+        <div>
+          <span>Selesai Disajikan</span>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Siap antar / sudah selesai</div>
+        </div>
+        <strong id="countDone">0</strong>
+      </div>
+    </section>
+
+    <!-- TOOLBAR FILTER -->
+    <div class="kds-toolbar">
+      <div class="kds-filter-group">
+        <button class="kds-filter-btn active" onclick="setKdsFilter('Aktif', this)">Antrean Aktif</button>
+        <button class="kds-filter-btn" onclick="setKdsFilter('Menunggu', this)">Menunggu</button>
+        <button class="kds-filter-btn" onclick="setKdsFilter('Dimasak', this)">Sedang Dimasak</button>
+        <button class="kds-filter-btn" onclick="setKdsFilter('Selesai', this)">Selesai</button>
+      </div>
+      <button class="btn btn-outline" onclick="renderKitchenTickets()">Muat Ulang Antrean</button>
+    </div>
+
+    <!-- GRID TIKET PESANAN -->
+    <section id="ticketsGrid" class="tickets-grid"></section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dapur.js"></script>
+</body>
+</html>
