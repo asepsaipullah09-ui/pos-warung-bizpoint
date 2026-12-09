@@ -54,7 +54,7 @@ function renderMenuGrid() {
     .map((item) => {
       const isExpired = item.status !== 'Aktif' || item.stok <= 0;
       const fallbackImage = getMenuFallbackImagePath(item);
-      const imagePath = getMenuImagePath(item);
+      const imagePath = getMenuImagePath(item).replace(/&/g, '&amp;');
       let priceLabel = formatRupiah(item.hargaMentah);
       let subLabel = '';
 

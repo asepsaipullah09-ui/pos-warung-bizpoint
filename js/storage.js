@@ -20,8 +20,22 @@ const MENU_IMAGE_FALLBACKS = {
   Obat: 'images/menu/obat.jpg'
 };
 
+function getValidMenuImageSource(source) {
+  if (typeof source !== 'string') return null;
+  const trimmed = source.trim();
+  if (MENU_IMAGE_PATH_PATTERN.test(trimmed)) return trimmed;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 function isValidMenuImagePath(path) {
-  return typeof path === 'string' && MENU_IMAGE_PATH_PATTERN.test(path.trim());
+  return getValidMenuImageSource(path) !== null;
 }
 
 function getMenuFallbackImagePath(item) {
@@ -29,10 +43,7 @@ function getMenuFallbackImagePath(item) {
 }
 
 function getMenuImagePath(item) {
-  if (isValidMenuImagePath(item.gambar)) {
-    return item.gambar.trim();
-  }
-  return getMenuFallbackImagePath(item);
+  return getValidMenuImageSource(item.gambar) || getMenuFallbackImagePath(item);
 }
 
 // 20 Item Sampel Representatif (Mewakili 5 Kategori & Semua Varian Harga)

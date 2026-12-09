@@ -104,6 +104,7 @@ function renderOwnerMenuTable() {
         : isLow
         ? `<span class="badge badge-warning">Menipis</span>`
         : `<span class="badge badge-success">Aktif</span>`;
+      const imageSource = imagePath.replace(/&/g, '&amp;');
 
       return `
         <tr>
@@ -111,7 +112,7 @@ function renderOwnerMenuTable() {
           <td>
             <img
               class="owner-product-image"
-              src="${imagePath}"
+              src="${imageSource}"
               alt="Foto ${m.nama}"
               loading="lazy"
               onerror="this.onerror=null;this.src='${fallbackImage}'"
@@ -187,7 +188,7 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
   const gambar = document.getElementById('fGambar').value.trim();
 
   if (gambar && !isValidMenuImagePath(gambar)) {
-    showToast('Gunakan path gambar seperti images/menu/nama-gambar.jpg');
+    showToast('Gunakan path lokal images/menu/nama-gambar.jpg atau URL gambar HTTPS yang valid.');
     return;
   }
 
