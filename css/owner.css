@@ -101,6 +101,12 @@
   margin-bottom: 1rem;
 }
 
+.report-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -178,5 +184,79 @@ table.owner-table tr:hover {
   }
   .form-row-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  body {
+    min-height: 0;
+    background: #fff;
+    color: #000;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .topbar,
+  .kpi-grid,
+  #lowStockBanner,
+  #inventoryTab,
+  .report-export-actions,
+  .toast,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  .owner-container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #reportTab,
+  #reportTab.tab-section {
+    display: block !important;
+  }
+
+  #reportTab .owner-panel {
+    padding: 0;
+    box-shadow: none;
+  }
+
+  #reportTab .panel-toolbar {
+    margin-bottom: 0.75rem;
+  }
+
+  #reportTab .table-scroll {
+    overflow: visible;
+  }
+
+  #reportTab table.owner-table {
+    width: 100%;
+    font-size: 9pt;
+  }
+
+  #reportTab table.owner-table th,
+  #reportTab table.owner-table td {
+    padding: 6px;
+    border: 1px solid #bbb;
+    overflow-wrap: anywhere;
+  }
+
+  #reportTab table.owner-table th {
+    background: #eee !important;
+    color: #000;
+  }
+
+  #reportTab table.owner-table tr {
+    break-inside: avoid;
+  }
+
+  #reportTab table.owner-table thead {
+    display: table-header-group;
   }
 }
