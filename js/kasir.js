@@ -275,6 +275,7 @@ function renderCart() {
 
   document.getElementById('totalQty').textContent = `${totalQty} item`;
   document.getElementById('totalPrice').textContent = formatRupiah(totalPrice);
+  document.getElementById('qrisPaymentTotal').textContent = formatRupiah(totalPrice);
   document.getElementById('checkoutBtn').disabled = cart.length === 0;
 
   if (cart.length === 0) {
@@ -328,6 +329,7 @@ function toggleTableSelect() {
 function toggleCashInput() {
   const method = document.getElementById('paymentMethod').value;
   document.getElementById('cashInputGroup').style.display = method === 'Tunai' ? 'block' : 'none';
+  document.getElementById('qrisPaymentInfo').classList.toggle('show', method === 'QRIS');
 }
 
 function updateChange() {

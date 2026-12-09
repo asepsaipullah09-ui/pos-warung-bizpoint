@@ -101,8 +101,14 @@
           <label for="paymentMethod">Metode Pembayaran</label>
           <select id="paymentMethod" class="form-control" onchange="toggleCashInput()">
             <option value="Tunai">Tunai (Cash)</option>
-            <option value="QRIS">QRIS / Transfer</option>
+            <option value="QRIS">QRIS</option>
           </select>
+        </div>
+
+        <div id="qrisPaymentInfo" class="qris-payment-info">
+          <p>Minta pelanggan memindai QRIS dan pastikan pembayaran berhasil sebelum menyelesaikan transaksi.</p>
+          <img src="images/branding/qris-warkop.jpeg" alt="Kode QRIS pembayaran Warkop Mang Ujang" />
+          <div class="qris-payment-total">Total pembayaran: <strong id="qrisPaymentTotal">Rp0</strong></div>
         </div>
 
         <div id="cashInputGroup" class="form-group">

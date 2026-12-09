@@ -276,6 +276,39 @@
   margin-bottom: 0.9rem;
 }
 
+.qris-payment-info {
+  display: none;
+  margin-bottom: 0.9rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.qris-payment-info.show {
+  display: block;
+}
+
+.qris-payment-info img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0.65rem auto;
+  border-radius: 6px;
+}
+
+.qris-payment-total {
+  font-size: 0.9rem;
+}
+
+.qris-payment-total strong {
+  color: var(--primary);
+  white-space: nowrap;
+}
+
 .summary-row {
   display: flex;
   justify-content: space-between;
