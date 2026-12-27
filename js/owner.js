@@ -274,14 +274,34 @@ function openRestockModal(itemId) {
   }
   document.getElementById('restockItemId').value = item.id;
   document.getElementById('restockTitle').textContent = `Restok: ${item.nama}`;
-  document.getElementById('restockAmount').value = item.isi || 10;
+  const restockUnit = item.satuan || 'unit';
+  const amountInput = document.getElementById('restockAmount');
+  amountInput.value = '1';
+  amountInput.min = '1';
+  amountInput.step = '1';
+
+  const amountLabel = document.getElementById('restockAmountLabel');
+  if (amountLabel) {
+    amountLabel.textContent = `Jumlah ${restockUnit} masuk`;
+  }
+
+  const unitHint = document.getElementById('restockUnitHint');
+  if (unitHint) {
+    unitHint.textContent =
+      item.kategori === 'Rokok' && Number(item.isi) > 0
+        ? `1 ${restockUnit} berisi ${item.isi} batang. Stok dicatat dalam ${restockUnit}.`
+        : `Stok dicatat dalam satuan ${restockUnit}.`;
+  }
   document.getElementById('restockModal').classList.add('active');
 }
 
 function confirmRestock() {
   const id = document.getElementById('restockItemId').value;
   const addQty = Number(document.getElementById('restockAmount').value || 0);
-  if (addQty <= 0) return;
+  if (!Number.isFinite(addQty) || addQty <= 0) {
+    showToast('Masukkan jumlah stok yang valid.');
+    return;
+  }
 
   const menuList = getMenu();
   const target = menuList.find((m) => m.id === id);
@@ -289,11 +309,16 @@ function confirmRestock() {
     showToast('Stok awal belum diverifikasi. Isi stok aktual melalui Edit barang.');
     return;
   }
+  if (target.kategori === 'Rokok' && !Number.isInteger(addQty)) {
+    showToast('Jumlah restok rokok harus berupa bungkus utuh.');
+    return;
+  }
+
   if (target) {
     target.stok = Number((Number(target.stok) + addQty).toFixed(2));
     if (target.stok > 0 && target.status !== 'Aktif') target.status = 'Aktif';
     saveMenu(menuList);
-    showToast(`Stok ${target.nama} bertambah +${addQty}!`);
+    showToast(`Stok ${target.nama} bertambah +${addQty} ${target.satuan || 'unit'}!`);
   }
 
   closeOwnerModal('restockModal');
