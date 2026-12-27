@@ -1,5 +1,5 @@
 // Sidebar responsif khusus HP.
-// Memindahkan elemen navigasi asli agar fungsi yang sudah ada tetap berjalan.
+// Tombol hamburger menjadi satu-satunya pemicu buka/tutup sidebar.
 (() => {
   const mobileMedia = window.matchMedia('(max-width: 767px)');
   const headers = document.querySelectorAll('.public-header, .topbar');
@@ -41,6 +41,23 @@
     panelHeader.append(panelTitle, closeButton);
     panel.appendChild(panelHeader);
 
+    // Buat tombol hamburger terpisah dari logo dan judul.
+    const toggleButton = document.createElement('button');
+    toggleButton.type = 'button';
+    toggleButton.className = 'mobile-sidebar-toggle';
+    toggleButton.setAttribute('aria-label', 'Buka menu navigasi');
+    toggleButton.setAttribute('aria-controls', panel.id);
+    toggleButton.setAttribute('aria-expanded', 'false');
+
+    for (let line = 0; line < 3; line += 1) {
+      const span = document.createElement('span');
+      span.className = 'mobile-sidebar-toggle-line';
+      span.setAttribute('aria-hidden', 'true');
+      toggleButton.appendChild(span);
+    }
+
+    brand.insertAdjacentElement('afterend', toggleButton);
+
     const overlay = document.createElement('button');
     overlay.type = 'button';
     overlay.className = 'mobile-sidebar-overlay';
@@ -49,7 +66,14 @@
 
     document.body.append(overlay, panel);
 
-    const isBrandLink = brand.tagName === 'A';
+    function setToggleState(isOpen) {
+      toggleButton.classList.toggle('is-active', isOpen);
+      toggleButton.setAttribute('aria-expanded', String(isOpen));
+      toggleButton.setAttribute(
+        'aria-label',
+        isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+      );
+    }
 
     function openSidebar() {
       if (!mobileMedia.matches) return;
@@ -58,49 +82,38 @@
       overlay.classList.add('is-visible');
       panel.setAttribute('aria-hidden', 'false');
       document.body.classList.add('mobile-sidebar-open');
-      brand.setAttribute('aria-expanded', 'true');
+      setToggleState(true);
       closeButton.focus({ preventScroll: true });
     }
 
-    function closeSidebar() {
+    function closeSidebar({ restoreFocus = false } = {}) {
       panel.classList.remove('is-open');
       overlay.classList.remove('is-visible');
       panel.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('mobile-sidebar-open');
-      brand.setAttribute('aria-expanded', 'false');
+      setToggleState(false);
+
+      if (restoreFocus && mobileMedia.matches) {
+        toggleButton.focus({ preventScroll: true });
+      }
     }
 
     function toggleSidebar() {
       if (panel.classList.contains('is-open')) {
-        closeSidebar();
+        closeSidebar({ restoreFocus: true });
       } else {
         openSidebar();
       }
     }
 
-    brand.addEventListener('click', (event) => {
-      if (!mobileMedia.matches) return;
-
-      // Logo halaman publik tetap menjadi tautan Beranda di desktop.
-      if (isBrandLink) event.preventDefault();
-
-      toggleSidebar();
+    // Hanya tombol hamburger yang membuka atau menutup sidebar.
+    toggleButton.addEventListener('click', toggleSidebar);
+    closeButton.addEventListener('click', () => {
+      closeSidebar({ restoreFocus: true });
     });
-
-    // Dukungan keyboard untuk logo dashboard yang bukan elemen tautan.
-    if (!isBrandLink) {
-      brand.addEventListener('keydown', (event) => {
-        if (!mobileMedia.matches) return;
-
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          toggleSidebar();
-        }
-      });
-    }
-
-    closeButton.addEventListener('click', closeSidebar);
-    overlay.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', () => {
+      closeSidebar({ restoreFocus: true });
+    });
 
     // Tutup sidebar setelah pengguna memilih menu atau tombol aksi.
     panel.addEventListener('click', (event) => {
@@ -115,21 +128,14 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && panel.classList.contains('is-open')) {
-        closeSidebar();
+        closeSidebar({ restoreFocus: true });
       }
     });
 
     function syncResponsiveNavigation() {
       if (mobileMedia.matches) {
         header.classList.add('mobile-sidebar-ready');
-
-        brand.setAttribute('aria-controls', panel.id);
-        brand.setAttribute('aria-expanded', 'false');
-
-        if (!isBrandLink) {
-          brand.setAttribute('role', 'button');
-          brand.setAttribute('tabindex', '0');
-        }
+        toggleButton.removeAttribute('aria-hidden');
 
         // Pindahkan elemen navigasi asli ke sidebar.
         placeholders.forEach(({ node }) => {
@@ -138,14 +144,7 @@
       } else {
         closeSidebar();
         header.classList.remove('mobile-sidebar-ready');
-
-        brand.removeAttribute('aria-controls');
-        brand.removeAttribute('aria-expanded');
-
-        if (!isBrandLink) {
-          brand.removeAttribute('role');
-          brand.removeAttribute('tabindex');
-        }
+        toggleButton.setAttribute('aria-hidden', 'true');
 
         // Kembalikan navigasi ke posisi semula di desktop.
         placeholders.forEach(({ node, marker }) => {
