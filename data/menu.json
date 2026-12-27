@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "store": "WARMINDO Warkop Tri Sekawan",
+  "store": "WARMINDO Tri Sekawan",
   "location": "Bizpoint, Tangerang",
   "source": "BARANG_WARUNG.xlsx (data bulan sebelumnya)",
   "stockPolicy": "stok bernilai null sampai stok fisik dihitung dan diatur oleh Owner",

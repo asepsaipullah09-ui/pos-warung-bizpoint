@@ -1,6 +1,6 @@
-# POS Warung BizPoint — WARMINDO Warkop Tri Sekawan
+# POS Warung BizPoint — WARMINDO Tri Sekawan
 
-Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional WARMINDO Warkop Tri Sekawan di Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang.
+Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional WARMINDO Tri Sekawan di Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang.
 
 > **Status proyek:** aplikasi simulasi untuk Project Praktikum Desain Web (Modul 10). Data operasional disimpan di browser menggunakan `localStorage`; aplikasi ini tidak menggunakan database server.
 
@@ -88,7 +88,7 @@ pos-warung-bizpoint/
 
 ## Halaman Informasi Usaha
 
-- `beranda.html`: halaman publik untuk memperkenalkan WARMINDO Warkop Tri Sekawan.
+- `beranda.html`: halaman publik untuk memperkenalkan WARMINDO Tri Sekawan.
 - `profil.html`: profil usaha, konteks studi kasus, dan dokumentasi lapangan.
 - `bantuan.html`: panduan dan FAQ Owner, Kasir, dan Dapur.
 - `kontak.html`: informasi identitas dan lokasi usaha.

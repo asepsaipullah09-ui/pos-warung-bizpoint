@@ -3,7 +3,7 @@
 ## 1. Identitas Studi Kasus
 
 - **Nama sistem:** POS Warung BizPoint
-- **Objek studi kasus:** WARMINDO Warkop Tri Sekawan
+- **Objek studi kasus:** WARMINDO Tri Sekawan
 - **Lokasi usaha:** Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang, Banten
 - **Jenis sistem:** Point of Sale (POS) dan pengelolaan antrean pesanan
 - **Pengguna sistem:** Owner, Kasir, dan Dapur/Barista

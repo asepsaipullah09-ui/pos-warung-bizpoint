@@ -1,0 +1,236 @@
+/* ==========================================================
+   MOBILE SIDEBAR — WARMINDO TRI SEKAWAN
+   Hanya aktif pada layar maksimal 767px.
+   ========================================================== */
+
+.mobile-sidebar,
+.mobile-sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  body.mobile-sidebar-open {
+    overflow: hidden;
+  }
+
+  /* Header halaman publik */
+  .public-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+  }
+
+  .public-brand {
+    max-width: 100%;
+    cursor: pointer;
+  }
+
+  .public-brand::after {
+    content: "☰";
+    display: inline-block;
+    margin-left: 0.45rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid #dce4da;
+    color: #245b38;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  /* Header dashboard */
+  .topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .topbar-brand {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .topbar-brand h1 {
+    font-size: clamp(0.9rem, 4vw, 1.05rem);
+  }
+
+  .topbar-brand span.subtitle {
+    font-size: 0.68rem;
+  }
+
+  .topbar-brand::after {
+    content: "☰";
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding-left: 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  /* Latar belakang gelap */
+  .mobile-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(10, 25, 16, 0.52);
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .mobile-sidebar-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Panel sidebar */
+  .mobile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1001;
+    width: min(86vw, 340px);
+    min-height: 100vh;
+    padding: 1.1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #21352b;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.14);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 0.28s ease,
+      visibility 0.28s ease;
+  }
+
+  .mobile-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e6ebe4;
+  }
+
+  .mobile-sidebar-header strong {
+    color: #17462f;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .mobile-sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: #f0f4ef;
+    color: #17462f;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* Navigasi halaman publik */
+  .mobile-sidebar .public-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.3rem;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .mobile-sidebar .public-nav a:not(.btn) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border-radius: 9px;
+    background: transparent;
+    background-image: none;
+    color: #526357;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .mobile-sidebar .public-nav a:not(.btn):hover,
+  .mobile-sidebar .public-nav a.active:not(.btn) {
+    background: #edf4ed;
+    color: #17462f;
+  }
+
+  .mobile-sidebar .public-nav .nav-login {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.8rem 1rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Tab asli Kasir dan Owner */
+  .mobile-sidebar .kasir-nav-tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+  }
+
+  .mobile-sidebar .tab-btn {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 9px;
+    background: #f1f5f0;
+    color: #34483a;
+    text-align: left;
+  }
+
+  .mobile-sidebar .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  /* Tombol keluar */
+  .mobile-sidebar .topbar-right {
+    display: flex;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #e6ebe4;
+  }
+
+  .mobile-sidebar .topbar-right .btn {
+    width: 100%;
+  }
+}
+
+/* Hormati pengaturan pengurangan animasi perangkat. */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sidebar,
+  .mobile-sidebar-overlay {
+    transition: none !important;
+  }
+}
