@@ -293,3 +293,32 @@ button, input, select, textarea { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Gerak */
+.muncul { opacity: 0; translate: 0 22px; transition: opacity .6s, translate .6s; }
+.muncul.tampil { opacity: 1; translate: 0 0; }
+.btn, .cat-pill, .demo-btn { position: relative; overflow: hidden; }
+.riak { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: currentColor; opacity: .3; pointer-events: none; animation: riak .5s ease-out forwards; }
+.terbang { position: fixed; z-index: 200; object-fit: cover; border-radius: 10px; pointer-events: none; }
+.hero-copy > * { animation: naik .6s both; }
+.hero-copy > :nth-child(2) { animation-delay: .1s; }
+.hero-copy > :nth-child(3) { animation-delay: .2s; }
+.hero-copy > :nth-child(4) { animation-delay: .3s; }
+.hero-art img { animation: dekat 1.4s ease-out both; }
+.hero-art, .login-art { overflow: hidden; }
+.login-art-image { animation: dekat 1.6s ease-out both; }
+.login-card { animation: naik .55s both; }
+.public-card, .role-card { transition: opacity .6s, translate .6s, box-shadow .2s, transform .2s; }
+.public-card:hover, .role-card:hover { transform: translateY(-5px); box-shadow: 0 8px 0 #f2b431; }
+.public-nav a:not(.btn) { background: linear-gradient(#f2b431, #f2b431) left bottom / 0 3px no-repeat; transition: background-size .25s; }
+.public-nav a:not(.btn):hover, .public-nav a.active { background-size: 100% 3px; }
+.tab-section.active, .ticket-card, .table-card { animation: naik .3s both; }
+.table-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+tbody tr { transition: background-color .15s; }
+tbody tr:hover { background: #fdf4dc; }
+@keyframes riak { to { transform: scale(14); opacity: 0; } }
+@keyframes naik { from { opacity: 0; translate: 0 16px; } }
+@keyframes dekat { from { scale: 1.12; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
