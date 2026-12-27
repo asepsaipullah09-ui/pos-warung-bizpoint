@@ -1,0 +1,106 @@
+# POS Warung BizPoint — Warkop Mang Ujang
+
+Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional Warkop Mang Ujang di Bizpoint, Tangerang.
+
+> **Status proyek:** aplikasi simulasi untuk Project Praktikum Desain Web (Modul 10). Data operasional disimpan di browser menggunakan `localStorage`; aplikasi ini tidak menggunakan database server.
+
+## Latar Belakang
+
+Sebelum aplikasi digunakan, transaksi penjualan tidak dicatat satu per satu. Data barang dicatat secara berkala setiap bulan. Kondisi tersebut menyulitkan pemilik untuk menelusuri riwayat transaksi dan melihat omzet maupun estimasi keuntungan secara terstruktur.
+
+POS Warung BizPoint dibuat untuk mulai mencatat transaksi sejak aplikasi digunakan, mengelola katalog dan stok, mengatur antrean pesanan yang perlu disiapkan, serta menampilkan laporan berdasarkan transaksi yang tercatat di aplikasi. Aplikasi tidak mengarang riwayat penjualan sebelum pencatatan digital dimulai.
+
+## Aktor dan Hak Akses
+
+| Aktor | Fungsi utama |
+|---|---|
+| Owner | Mengelola katalog, harga, status dan stok barang; melihat ringkasan serta laporan transaksi. |
+| Kasir | Mencari produk, memilih varian, mengelola keranjang, memilih layanan/meja dan pembayaran, menyelesaikan transaksi, serta melihat riwayat dan struk. |
+| Dapur/Barista | Melihat pesanan yang perlu disiapkan, menyaring antrean, dan mengubah status pesanan dari Menunggu menjadi Dimasak lalu Selesai. |
+
+Akun demo dan pemeriksaan role berada di `js/auth.js`. Kredensial demo ditujukan untuk simulasi kelas, bukan autentikasi produksi.
+
+## Fitur Utama
+
+- Login simulasi dengan tiga role.
+- Katalog produk dengan pencarian dan filter kategori.
+- Pengelolaan produk dan stok oleh Owner.
+- Pencatatan transaksi, pilihan Dine-in/Takeaway, 12 meja, pembayaran Tunai/QRIS, dan struk.
+- Riwayat transaksi Kasir dan laporan Owner.
+- Antrean Dapur untuk item yang perlu dimasak atau diseduh.
+- Varian produk sesuai data katalog, termasuk rokok eceran hanya untuk produk yang memiliki harga eceran.
+- Data awal katalog dimuat dari JSON dan perubahan operasional disimpan ke `localStorage`.
+
+## Data Awal
+
+- `data/menu.json`: 151 catatan produk; 143 berstatus Aktif dan 8 berstatus Tidak Dijual pada saat audit migrasi.
+- `data/bahan-baku.json`: 45 catatan bahan baku/perlengkapan.
+- Stok awal produk yang belum dihitung secara fisik disimpan sebagai `null`. Owner harus memasukkan stok aktual sebelum produk dapat dijual.
+- Angka stok minimum dari file sumber tidak dianggap sebagai stok aktual.
+
+## Teknologi
+
+- HTML
+- CSS
+- JavaScript native
+- JSON
+- Browser `localStorage`
+
+## Struktur Repository
+
+```text
+pos-warung-bizpoint/
+├── index.html
+├── kasir.html
+├── owner.html
+├── dapur.html
+├── css/
+│   ├── global.css
+│   ├── login.css
+│   ├── kasir.css
+│   ├── owner.css
+│   └── dapur.css
+├── js/
+│   ├── storage.js
+│   ├── auth.js
+│   ├── kasir.js
+│   ├── owner.js
+│   └── dapur.js
+├── data/
+│   ├── menu.json
+│   └── bahan-baku.json
+└── docs/
+    ├── MIGRASI_KATALOG.md
+    ├── 01-analisis-kebutuhan.md
+    ├── 02-sitemap-user-flow.md
+    ├── 03-rancangan-ui-ux.md
+    ├── 04-rencana-pengujian.md
+    └── 05-batasan-teknis.md
+```
+
+## Menjalankan Aplikasi
+
+Jalankan server lokal dari root repository. Contoh menggunakan Python:
+
+```bash
+python3 -m http.server 8000
+```
+
+Buka `http://localhost:8000/index.html` di browser. Jangan membuka file HTML langsung melalui `file://`, karena `storage.js` memuat katalog JSON menggunakan `fetch()`.
+
+## Akun Demo
+
+Lihat akun yang disediakan di bagian demo pada halaman login. Kredensial simulasi saat ini disimpan di `js/auth.js` dan jangan digunakan untuk akun atau data sensitif.
+
+## Dokumentasi Project
+
+- [Analisis Kebutuhan](docs/01-analisis-kebutuhan.md)
+- [Sitemap dan User Flow](docs/02-sitemap-user-flow.md)
+- [Rancangan UI/UX](docs/03-rancangan-ui-ux.md)
+- [Rencana Pengujian](docs/04-rencana-pengujian.md)
+- [Batasan Teknis](docs/05-batasan-teknis.md)
+- [Panduan Migrasi Katalog](docs/MIGRASI_KATALOG.md)
+
+## Catatan Penting
+
+`localStorage` menyimpan data pada browser dan origin yang sama. Data tidak otomatis tersinkronisasi ke perangkat lain. Aplikasi ini sesuai untuk simulasi project tanpa database, tetapi bukan sistem POS multi-perangkat untuk operasional produksi.
