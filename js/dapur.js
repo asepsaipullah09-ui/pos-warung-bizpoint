@@ -10,7 +10,8 @@ function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2500);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
 function setKdsFilter(filterMode, btnEl) {
@@ -68,10 +69,10 @@ function renderKitchenTickets() {
           <div class="kitchen-item-row">
             <div class="kitchen-item-main">
               <span class="kitchen-qty-badge">${i.qty}x</span>
-              <span>${i.nama}</span>
+              <span>${esc(i.nama)}</span>
             </div>
-            <div class="kitchen-variant-label">${i.varian}</div>
-            ${i.catatan ? `<div class="kitchen-note-box">Catatan: ${i.catatan}</div>` : ''}
+            <div class="kitchen-variant-label">${esc(i.varian)}</div>
+            ${i.catatan ? `<div class="kitchen-note-box">Catatan: ${esc(i.catatan)}</div>` : ''}
           </div>
         `
         )
@@ -147,8 +148,9 @@ function updateOrderStatus(orderId, nextStatus) {
 // Dengarkan perubahan localStorage dari tab Kasir secara real-time
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEYS.ORDERS) {
+    const before = JSON.parse(e.oldValue || '[]').length;
     renderKitchenTickets();
-    showToast('Pesanan baru masuk dari Kasir!');
+    if (getOrders().length > before) showToast('Pesanan baru masuk dari Kasir');
   }
 });
 

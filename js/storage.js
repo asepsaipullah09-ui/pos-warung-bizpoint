@@ -200,6 +200,11 @@ function resetAllData() {
   localStorage.setItem(STORAGE_KEYS.TABLES, JSON.stringify(INITIAL_TABLES));
 }
 
+// --- AMANKAN TEKS SEBELUM MASUK innerHTML ---
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}
+
 // --- HELPER FORMAT RUPIAH & ID TRANSAKSI ---
 function formatRupiah(angka) {
   return 'Rp' + Number(angka || 0).toLocaleString('id-ID');

@@ -8,7 +8,8 @@ function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2600);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
 // Stok internal rokok disimpan dalam ekuivalen bungkus.
@@ -114,10 +115,10 @@ function refreshOwnerDashboard() {
   const tagsBox = document.getElementById('lowStockTags');
   const attentionItems = [
     ...unverifiedItems.map((i) =>
-      `<span class="alert-tag">${i.nama} (Stok belum diverifikasi)</span>`
+      `<span class="alert-tag">${esc(i.nama)} (Stok belum diverifikasi)</span>`
     ),
     ...lowStockItems.map((i) =>
-      `<span class="alert-tag">${i.nama} (Sisa: ${formatOwnerStock(i)} / Min: ${formatMinimumStock(i)})</span>`
+      `<span class="alert-tag">${esc(i.nama)} (Sisa: ${formatOwnerStock(i)} / Min: ${formatMinimumStock(i)})</span>`
     )
   ];
 
@@ -168,7 +169,7 @@ function renderOwnerMenuTable() {
       if (m.hargaEceran > 0) hargaDetail += `<br /><small>Eceran: ${formatRupiah(m.hargaEceran)}/btg</small>`;
 
       const statusBadge = isExpired
-        ? `<span class="badge badge-danger">${m.status}</span>`
+        ? `<span class="badge badge-danger">${esc(m.status)}</span>`
         : stockUnknown
         ? `<span class="badge badge-warning">Belum Diverifikasi</span>`
         : isLow
@@ -183,12 +184,12 @@ function renderOwnerMenuTable() {
             <img
               class="owner-product-image"
               src="${imageSource}"
-              alt="Foto ${m.nama}"
+              alt="Foto ${esc(m.nama)}"
               loading="lazy"
               onerror="this.onerror=null;this.src='${fallbackImage}'"
             />
           </td>
-          <td><strong>${m.nama}</strong><br /><small style="color:var(--text-muted);">${m.satuan} (Isi ${m.isi})</small></td>
+          <td><strong>${esc(m.nama)}</strong><br /><small style="color:var(--text-muted);">${esc(m.satuan)} (Isi ${m.isi})</small></td>
           <td>${m.kategori}</td>
           <td>
             <strong style="color:${isLow ? 'var(--danger)' : 'inherit'};">
@@ -474,7 +475,7 @@ function renderSalesReport() {
         orderModal += (ref ? ref.modal * i.pengurangStok : 0) * i.qty;
       });
       const profit = Math.max(0, o.total - orderModal);
-      const detailText = o.items.map((i) => `${i.qty}x ${i.nama} (${i.varian})`).join(', ');
+      const detailText = o.items.map((i) => `${i.qty}x ${esc(i.nama)} (${esc(i.varian)})`).join(', ');
 
       return `
         <tr>
@@ -503,10 +504,13 @@ function exportSalesCSV() {
     rows.push([o.id, o.tanggal, o.waktu, o.meja, o.metodeBayar, o.total, o.statusDapur]);
   });
 
-  const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const blob = new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], {
+    type: 'text/csv;charset=utf-8'
+  });
   const link = document.createElement('a');
-  link.setAttribute('href', encodeURI(csvContent));
-  link.setAttribute('download', `Laporan_Warkop_Mang_Ujang_${new Date().toISOString().slice(0, 10)}.csv`);
+  link.href = URL.createObjectURL(blob);
+  link.setAttribute('download', `Laporan_Warkop_Tri_Sekawan_${new Date().toISOString().slice(0, 10)}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

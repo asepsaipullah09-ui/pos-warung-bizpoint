@@ -62,7 +62,12 @@ function loginUser(username, password) {
 // Mengambil data sesi yang sedang aktif
 function getCurrentSession() {
   const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    return null;
+  }
 }
 
 // Proteksi halaman: memastikan user sudah login dan sesuai dengan role halaman

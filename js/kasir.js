@@ -23,7 +23,8 @@ function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2600);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
 // --- FILTER & RENDER KATALOG MENU ---
@@ -82,7 +83,7 @@ function renderMenuGrid() {
         : `${stockValue.toLocaleString('id-ID', { maximumFractionDigits: 1 })} ${item.satuan || 'unit'}`;
 
       const stokBadge = item.status !== 'Aktif'
-        ? `<span class="badge badge-danger">${item.status}</span>`
+        ? `<span class="badge badge-danger">${esc(item.status)}</span>`
         : stockUnknown || !Number.isFinite(stockValue)
         ? `<span class="badge badge-warning">Stok belum diverifikasi</span>`
         : stockValue <= 0
@@ -90,7 +91,7 @@ function renderMenuGrid() {
         : `<span class="badge ${stockValue <= Number(item.stokMin) ? 'badge-warning' : 'badge-success'}">Stok: ${stockDisplay}</span>`;
 
       return `
-        <div class="menu-card ${isExpired ? 'disabled' : ''}" onclick="${isExpired ? '' : `handleSelectMenu('${item.id}')`}">
+        <div class="menu-card ${isExpired ? 'disabled' : ''}" role="button" tabindex="${isExpired ? -1 : 0}" aria-disabled="${isExpired}" onclick="${isExpired ? '' : `handleSelectMenu('${item.id}')`}">
           <div class="menu-image">
             <img
               src="${imagePath}"
@@ -101,7 +102,7 @@ function renderMenuGrid() {
           </div>
           <div class="menu-card-content">
             <span class="menu-cat-tag">${item.kategori}</span>
-            <div class="menu-title">${item.nama}</div>
+            <div class="menu-title">${esc(item.nama)}</div>
             <div class="menu-price-info">${priceLabel} <small style="font-weight:400; color:var(--text-muted);">(${item.kategori === 'Mie Instan' || item.kategori === 'Minuman & Kopi' ? 'Mentah' : item.satuan})</small></div>
             ${subLabel ? `<div class="menu-sub-price">${subLabel}</div>` : ''}
           </div>
@@ -365,7 +366,8 @@ function addToCart(entry) {
   }
 
   const existingIdx = cart.findIndex(
-    (c) => c.itemId === entry.itemId && c.varian === entry.varian && c.catatan === entry.catatan
+    (c) => c.itemId === entry.itemId && c.varian === entry.varian && c.catatan === entry.catatan &&
+      c.harga === entry.harga && c.pengurangStok === entry.pengurangStok
   );
 
   const currentUsedStock = cart
@@ -432,7 +434,14 @@ function renderCart() {
   const { totalQty, totalPrice } = getCartTotals();
 
   document.getElementById('totalQty').textContent = `${totalQty} item`;
-  document.getElementById('totalPrice').textContent = formatRupiah(totalPrice);
+  const totalEl = document.getElementById('totalPrice');
+  if (totalEl.textContent !== formatRupiah(totalPrice)) {
+    totalEl.classList.remove('bump');
+    void totalEl.offsetWidth;
+    totalEl.classList.add('bump');
+  }
+  totalEl.style.display = 'inline-block';
+  totalEl.textContent = formatRupiah(totalPrice);
   document.getElementById('qrisPaymentTotal').textContent = formatRupiah(totalPrice);
   document.getElementById('checkoutBtn').disabled = cart.length === 0;
 
@@ -447,9 +456,9 @@ function renderCart() {
       (c, idx) => `
       <div class="cart-item">
         <div class="cart-item-info">
-          <strong>${c.nama}</strong>
-          <span class="cart-item-variant">${c.varian}</span>
-          ${c.catatan ? `<div class="cart-item-note">Catatan: "${c.catatan}"</div>` : ''}
+          <strong>${esc(c.nama)}</strong>
+          <span class="cart-item-variant">${esc(c.varian)}</span>
+          ${c.catatan ? `<div class="cart-item-note">Catatan: "${esc(c.catatan)}"</div>` : ''}
           <div style="font-size: 0.82rem; color: var(--primary); font-weight: 700; margin-top: 0.25rem;">
             ${formatRupiah(c.harga * c.qty)}
           </div>
@@ -474,9 +483,10 @@ function populateTableDropdown() {
   select.innerHTML = tables
     .map(
       (t) =>
-        `<option value="${t.id}">${t.nama} — ${t.status === 'Kosong' ? 'Tersedia' : 'Terisi (' + t.orderId + ')'}</option>`
+        `<option value="${t.id}" ${t.status === 'Kosong' ? '' : 'disabled'}>${t.nama} — ${t.status === 'Kosong' ? 'Tersedia' : 'Terisi (' + t.orderId + ')'}</option>`
     )
     .join('');
+  select.value = String((tables.find((t) => t.status === 'Kosong') || {}).id || '');
 }
 
 function toggleTableSelect() {
@@ -521,6 +531,15 @@ function processCheckout() {
   if (paymentMethod === 'Tunai' && cashReceived < totalPrice) {
     showToast('Nominal uang tunai kurang dari total tagihan!');
     return;
+  }
+
+  if (serviceType === 'Dine-in') {
+    const meja = getTables().find((t) => t.id === tableId);
+    if (!meja || meja.status !== 'Kosong') {
+      showToast('Pilih meja yang masih kosong, atau ganti ke bawa pulang.');
+      populateTableDropdown();
+      return;
+    }
   }
 
   // 1. Validasi ulang stok sebelum transaksi disimpan
@@ -611,7 +630,7 @@ function showReceipt(order) {
     .map(
       (i) => `
       <div>
-        <div>${i.nama} (${i.varian})</div>
+        <div>${esc(i.nama)} (${esc(i.varian)})</div>
         <div class="receipt-row">
           <span>${i.qty} x ${formatRupiah(i.harga)}</span>
           <span>${formatRupiah(i.qty * i.harga)}</span>
@@ -697,7 +716,7 @@ function renderHistoryTable() {
 
   tbody.innerHTML = orders
     .map((o) => {
-      const detail = o.items.map((i) => `${i.qty}x ${i.nama} (${i.varian})`).join(', ');
+      const detail = o.items.map((i) => `${i.qty}x ${esc(i.nama)} (${esc(i.varian)})`).join(', ');
       let statusBadge = 'badge-success';
       if (o.statusDapur === 'Menunggu') statusBadge = 'badge-warning';
       if (o.statusDapur === 'Dimasak') statusBadge = 'badge-info';
@@ -725,6 +744,16 @@ function reprintReceipt(orderId) {
   const order = getOrders().find((o) => o.id === orderId);
   if (order) showReceipt(order);
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach((m) => m.classList.remove('active'));
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('menu-card')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
 
 // --- INISIALISASI HALAMAN KASIR ---
 appReady

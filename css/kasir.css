@@ -499,4 +499,5 @@ table.pos-table th {
     height: auto;
     overflow: visible;
   }
-}
+}.menu-footer { flex-wrap: wrap; gap: .4rem; }
+.menu-footer strong { white-space: nowrap; margin-left: auto; }
