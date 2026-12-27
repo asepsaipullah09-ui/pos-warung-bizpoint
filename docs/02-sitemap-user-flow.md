@@ -119,8 +119,8 @@ Ubah status Dimasak → Selesai
 
 | Jenis halaman pada Modul 10 | Pemetaan POS Warung BizPoint | Status |
 |---|---|---|
-| Beranda / Landing Page | Belum ada landing page informatif; `index.html` berfungsi sebagai login. | Perlu diputuskan/dilengkapi |
-| Tentang Sistem / Profil | Informasi singkat usaha belum menjadi halaman tersendiri. | Perlu dilengkapi |
+| Beranda / Landing Page | `beranda.html` | Ada |
+| Tentang Sistem / Profil | `profil.html` | Ada |
 | Login Simulasi | `index.html` | Ada |
 | Dashboard Administrator | `owner.html` | Ada |
 | Dashboard Pengguna Utama | Tidak dibuat sebagai akun pelanggan; transaksi pelanggan dilayani Kasir. | Adaptasi berdasarkan ruang lingkup |

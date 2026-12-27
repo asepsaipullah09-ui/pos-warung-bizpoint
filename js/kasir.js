@@ -623,7 +623,7 @@ function showReceipt(order) {
 
   document.getElementById('receiptContent').innerHTML = `
     <div class="receipt-center">
-      <strong>WARKOP MANG UJANG</strong><br />
+      <strong>WARMINDO Warkop Tri Sekawan</strong><br />
       Warkop &amp; Foodcourt<br />
       ==============================
     </div>

@@ -412,3 +412,19 @@
     padding: 1rem;
   }
 }
+
+
+/* Tautan kembali ke halaman publik */
+.login-home-link {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+}
+.login-home-link a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+.login-home-link a:hover {
+  text-decoration: underline;
+}

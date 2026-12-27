@@ -1,6 +1,6 @@
-# POS Warung BizPoint — Warkop Mang Ujang
+# POS Warung BizPoint — WARMINDO Warkop Tri Sekawan
 
-Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional Warkop Mang Ujang di Bizpoint, Tangerang.
+Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional WARMINDO Warkop Tri Sekawan di Bizpoint, Tangerang.
 
 > **Status proyek:** aplikasi simulasi untuk Project Praktikum Desain Web (Modul 10). Data operasional disimpan di browser menggunakan `localStorage`; aplikasi ini tidak menggunakan database server.
 
@@ -77,6 +77,14 @@ pos-warung-bizpoint/
     ├── 04-rencana-pengujian.md
     └── 05-batasan-teknis.md
 ```
+
+## Halaman Informasi Usaha
+
+- `beranda.html`: halaman publik untuk memperkenalkan WARMINDO Warkop Tri Sekawan.
+- `profil.html`: profil usaha, konteks studi kasus, dan dokumentasi lapangan.
+- `index.html`: login simulasi untuk Owner, Kasir, dan Dapur/Barista.
+
+Buka `http://localhost:8000/beranda.html` untuk melihat halaman Beranda.
 
 ## Menjalankan Aplikasi
 

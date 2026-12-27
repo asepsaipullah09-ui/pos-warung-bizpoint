@@ -1,5 +1,5 @@
 // ============================================================================
-// Penyimpanan POS Warung Mang Ujang
+// Penyimpanan POS Warung WARMINDO Warkop Tri Sekawan
 // Katalog awal dibaca dari JSON, sedangkan perubahan operasional disimpan
 // pada localStorage sesuai ketentuan project Praktikum Web Desain.
 // ============================================================================

@@ -3,7 +3,7 @@
 ## 1. Identitas Studi Kasus
 
 - **Nama sistem:** POS Warung BizPoint
-- **Objek studi kasus:** Warkop Mang Ujang
+- **Objek studi kasus:** WARMINDO Warkop Tri Sekawan
 - **Lokasi usaha:** Bizpoint, Tangerang, Banten
 - **Jenis sistem:** Point of Sale (POS) dan pengelolaan antrean pesanan
 - **Pengguna sistem:** Owner, Kasir, dan Dapur/Barista

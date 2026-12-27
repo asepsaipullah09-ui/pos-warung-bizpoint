@@ -21,7 +21,7 @@ const USERS_DB = [
     username: 'owner',
     password: '123',
     role: 'owner',
-    nama: 'Owner Warkop Mang Ujang',
+    nama: 'Owner WARMINDO Warkop Tri Sekawan',
     redirect: 'owner.html'
   }
 ];
