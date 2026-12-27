@@ -141,6 +141,9 @@ function handleSelectMenu(itemId) {
   selectedItemForModal = item;
   document.getElementById('modalItemName').textContent = item.nama;
   document.getElementById('itemNote').value = '';
+  document.getElementById('customVariantPrice').value = '';
+  document.getElementById('customMieQty').value = '1';
+  document.getElementById('customVariantFields').style.display = 'none';
 
   const optionsContainer = document.getElementById('variantOptions');
   const noteGroup = document.getElementById('noteInputGroup');
@@ -148,24 +151,64 @@ function handleSelectMenu(itemId) {
 
   if (item.kategori === 'Mie Instan') {
     noteGroup.style.display = 'block';
+
+    // Varian 1: Masak Biasa.
     optionsHTML += `
       <label class="variant-radio">
-        <span><input type="radio" name="varianOpt" value="Masak Biasa" data-price="${item.hargaMasak}" data-cook="true" checked /> Masak Biasa (Dapur)</span>
+        <span>
+          <input type="radio" name="varianOpt"
+            value="Masak Biasa"
+            data-price="${item.hargaMasak}"
+            data-cook="true"
+            checked />
+          Masak Biasa (Dapur)
+        </span>
         <strong>${formatRupiah(item.hargaMasak)}</strong>
       </label>
     `;
+
+    // Varian 2: Masak + Telur.
     if (item.hargaTelur > 0) {
       optionsHTML += `
         <label class="variant-radio">
-          <span><input type="radio" name="varianOpt" value="Masak + Telur" data-price="${item.hargaTelur}" data-cook="true" /> Masak + Telur (Dapur)</span>
+          <span>
+            <input type="radio" name="varianOpt"
+              value="Masak + Telur"
+              data-price="${item.hargaTelur}"
+              data-cook="true" />
+            Masak + Telur (Dapur)
+          </span>
           <strong>${formatRupiah(item.hargaTelur)}</strong>
         </label>
       `;
     }
+
+    // Varian 3: Mentah.
     optionsHTML += `
       <label class="variant-radio">
-        <span><input type="radio" name="varianOpt" value="Mentah (Bawa Pulang)" data-price="${item.hargaMentah}" data-cook="false" /> Mentah (Bawa Pulang)</span>
+        <span>
+          <input type="radio" name="varianOpt"
+            value="Mentah (Bawa Pulang)"
+            data-price="${item.hargaMentah}"
+            data-cook="false" />
+          Mentah (Bawa Pulang)
+        </span>
         <strong>${formatRupiah(item.hargaMentah)}</strong>
+      </label>
+    `;
+
+    // Varian 4: Lain-lain.
+    optionsHTML += `
+      <label class="variant-radio">
+        <span>
+          <input type="radio" name="varianOpt"
+            value="Lain-lain"
+            data-price="0"
+            data-cook="true"
+            data-custom="true" />
+          Lain-lain (Harga dan komposisi sendiri)
+        </span>
+        <strong>Harga manual</strong>
       </label>
     `;
   } else if (item.kategori === 'Minuman & Kopi') {
@@ -218,19 +261,82 @@ function handleSelectMenu(itemId) {
   }
 
   optionsContainer.innerHTML = optionsHTML;
+
+  optionsContainer
+    .querySelectorAll('input[name="varianOpt"]')
+    .forEach((input) => {
+      input.addEventListener('change', toggleCustomVariantFields);
+    });
+
+  toggleCustomVariantFields();
   document.getElementById('variantModal').classList.add('active');
+}
+
+function toggleCustomVariantFields() {
+  const chosen = document.querySelector('input[name="varianOpt"]:checked');
+  const isCustom = chosen && chosen.dataset.custom === 'true';
+
+  const fields = document.getElementById('customVariantFields');
+  const label = document.getElementById('itemNoteLabel');
+
+  if (fields) {
+    fields.style.display = isCustom ? 'block' : 'none';
+  }
+
+  if (label) {
+    label.textContent = isCustom
+      ? 'Catatan Komposisi untuk Dapur (Wajib)'
+      : 'Catatan untuk Dapur (Opsional)';
+  }
 }
 
 function confirmAddVariant() {
   if (!selectedItemForModal) return;
+
   const chosen = document.querySelector('input[name="varianOpt"]:checked');
   if (!chosen) return;
 
-  const varianLabel = chosen.value;
-  const harga = Number(chosen.dataset.price);
+  let varianLabel = chosen.value;
+  let harga = Number(chosen.dataset.price);
   const perluMasak = chosen.dataset.cook === 'true';
-  const pengurangStok = chosen.dataset.stock ? Number(chosen.dataset.stock) : 1;
-  const catatan = perluMasak ? document.getElementById('itemNote').value.trim() : '';
+
+  let pengurangStok = chosen.dataset.stock
+    ? Number(chosen.dataset.stock)
+    : 1;
+
+  let catatan = perluMasak
+    ? document.getElementById('itemNote').value.trim()
+    : '';
+
+  if (chosen.dataset.custom === 'true') {
+    const customPrice = Number(
+      document.getElementById('customVariantPrice').value
+    );
+
+    const jumlahMie = Number(
+      document.getElementById('customMieQty').value
+    );
+
+    if (!Number.isFinite(customPrice) || customPrice <= 0 ||
+        !Number.isInteger(customPrice)) {
+      showToast('Masukkan harga jual yang valid.');
+      return;
+    }
+
+    if (!Number.isInteger(jumlahMie) || jumlahMie < 1) {
+      showToast('Jumlah mie harus bilangan bulat minimal 1.');
+      return;
+    }
+
+    if (!catatan) {
+      showToast('Masukkan catatan komposisi untuk Dapur.');
+      return;
+    }
+
+    harga = customPrice;
+    pengurangStok = jumlahMie;
+    varianLabel = `Lain-lain (${jumlahMie} mie)`;
+  }
 
   addToCart({
     itemId: selectedItemForModal.id,

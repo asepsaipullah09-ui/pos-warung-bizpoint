@@ -178,9 +178,28 @@
         <button class="modal-close" onclick="closeModal('variantModal')">&times;</button>
       </div>
       <div id="variantOptions" class="variant-options"></div>
+
+      <div id="customVariantFields" class="form-group" style="display:none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="customVariantPrice">Harga Jual (Rp)</label>
+            <input type="number" id="customVariantPrice"
+              class="form-control" min="1" step="1"
+              placeholder="Contoh: 18000" />
+          </div>
+          <div class="form-group">
+            <label for="customMieQty">Jumlah Mie (bungkus)</label>
+            <input type="number" id="customMieQty"
+              class="form-control" min="1" step="1" value="1" />
+          </div>
+        </div>
+        <small style="color:var(--text-muted);">
+          Harga dan jumlah mie disesuaikan dengan pesanan.
+        </small>
+      </div>
       <div id="noteInputGroup" class="form-group">
-        <label for="itemNote">Catatan untuk Dapur (Opsional)</label>
-        <input type="text" id="itemNote" class="form-control" placeholder="Contoh: Pedas sedang, es sedikit..." />
+        <label for="itemNote" id="itemNoteLabel">Catatan untuk Dapur (Opsional)</label>
+        <input type="text" id="itemNote" class="form-control" placeholder="Contoh: Mie 2 + telur 1" />
       </div>
       <button class="btn btn-primary" style="width: 100%;" onclick="confirmAddVariant()">
         Tambahkan ke Keranjang

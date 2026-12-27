@@ -220,17 +220,25 @@ function adjustFormFieldsByCategory() {
   document.getElementById('eceranField').style.display = cat === 'Rokok' ? 'block' : 'none';
 
   const isRokok = cat === 'Rokok';
+  const isMie = cat === 'Mie Instan';
+  const isMinuman = cat === 'Minuman & Kopi';
   const isi = Number(document.getElementById('fIsi').value || 1);
   const satuan = document.getElementById('fSatuan').value.trim() || 'unit';
 
   const stockInput = document.getElementById('fStok');
-  stockInput.step = isRokok ? '1' : '0.1';
+  stockInput.step = (isRokok || isMie || isMinuman) ? '1' : '0.1';
 
   document.getElementById('fStokLabel').textContent =
-    isRokok ? 'Stok Saat Ini (Batang)' : 'Stok Saat Ini';
+    isRokok
+      ? 'Stok Saat Ini (Batang)'
+      : (isMie || isMinuman)
+      ? `Stok Saat Ini (${satuan})`
+      : 'Stok Saat Ini';
 
   document.getElementById('fStokHint').textContent = isRokok
     ? `Masukkan jumlah batang fisik. ${isi} batang = 1 bungkus.`
+    : (isMie || isMinuman)
+    ? `Masukkan jumlah stok ${satuan} dalam bilangan bulat.`
     : `Masukkan jumlah stok dalam satuan ${satuan}.`;
 
   document.getElementById('fStokMinLabel').textContent =
@@ -299,6 +307,18 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
   const storedStock = kategori === 'Rokok'
     ? stockInputValue / isiValue
     : stockInputValue;
+
+  if (
+    (kategori === 'Mie Instan' || kategori === 'Minuman & Kopi') &&
+    !Number.isInteger(stockInputValue)
+  ) {
+    showToast(
+      kategori === 'Mie Instan'
+        ? 'Stok mie harus berupa bilangan bulat.'
+        : 'Stok minuman harus berupa bilangan bulat (sachet).'
+    );
+    return;
+  }
 
   if (gambar && !isValidMenuImagePath(gambar)) {
     showToast('Gunakan path lokal images/menu/nama-gambar.jpg atau URL gambar HTTPS yang valid.');
@@ -393,8 +413,21 @@ function confirmRestock() {
     showToast('Stok awal belum diverifikasi. Isi stok aktual melalui Edit barang.');
     return;
   }
-  if (target.kategori === 'Rokok' && !Number.isInteger(addQty)) {
-    showToast('Jumlah restok rokok harus berupa bungkus utuh.');
+  if (
+    (
+      target.kategori === 'Rokok' ||
+      target.kategori === 'Mie Instan' ||
+      target.kategori === 'Minuman & Kopi'
+    ) &&
+    !Number.isInteger(addQty)
+  ) {
+    showToast(
+      target.kategori === 'Rokok'
+        ? 'Jumlah restok rokok harus berupa bungkus utuh.'
+        : target.kategori === 'Mie Instan'
+        ? 'Jumlah restok mie harus berupa bilangan bulat.'
+        : 'Jumlah restok minuman harus berupa sachet utuh.'
+    );
     return;
   }
 
