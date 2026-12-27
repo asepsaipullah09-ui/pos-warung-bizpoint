@@ -11,7 +11,8 @@ POS Warung BizPoint
 ├── kontak.html — Informasi lokasi usaha
 ├── 404.html — Halaman tidak ditemukan
 │
-├── index.html — Login Simulasi
+├── index.html — Pintu masuk / redirect ke Beranda
+├── login.html — Login Simulasi
 │   ├── Login Owner      → owner.html
 │   ├── Login Kasir      → kasir.html
 │   └── Login Dapur      → dapur.html
@@ -127,7 +128,7 @@ Ubah status Dimasak → Selesai
 |---|---|---|
 | Beranda / Landing Page | `beranda.html` | Ada |
 | Tentang Sistem / Profil | `profil.html` | Ada |
-| Login Simulasi | `index.html` | Ada |
+| Login Simulasi | `login.html` | Ada |
 | Dashboard Administrator | `owner.html` | Ada |
 | Dashboard Pengguna Utama | Tidak dibuat sebagai akun pelanggan; transaksi pelanggan dilayani Kasir. | Adaptasi berdasarkan ruang lingkup |
 | Dashboard Petugas | `dapur.html` dan `kasir.html` sesuai peran operasional. | Ada |

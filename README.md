@@ -56,6 +56,7 @@ pos-warung-bizpoint/
 ├── kontak.html
 ├── 404.html
 ├── index.html
+├── login.html
 ├── kasir.html
 ├── owner.html
 ├── dapur.html
@@ -92,7 +93,8 @@ pos-warung-bizpoint/
 - `bantuan.html`: panduan dan FAQ Owner, Kasir, dan Dapur.
 - `kontak.html`: informasi identitas dan lokasi usaha.
 - `404.html`: halaman alamat yang tidak ditemukan.
-- `index.html`: login simulasi untuk Owner, Kasir, dan Dapur/Barista.
+- `index.html`: pintu masuk website yang mengarahkan pengunjung ke Beranda.
+- `login.html`: login simulasi untuk Owner, Kasir, dan Dapur/Barista.
 
 Buka `http://localhost:8000/beranda.html` untuk melihat halaman Beranda.
 

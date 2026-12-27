@@ -26,7 +26,7 @@ const USERS_DB = [
   }
 ];
 
-// Proses Login dari form index.html
+// Proses Login dari form login.html
 function loginUser(username, password) {
   const cleanUser = String(username || '').trim().toLowerCase();
   const cleanPass = String(password || '').trim();
@@ -38,7 +38,7 @@ function loginUser(username, password) {
   if (!found) {
     return {
       success: false,
-      message: 'Username atau password salah! Gunakan akun demo di bawah.'
+      message: 'Username atau password salah. Lihat halaman Bantuan untuk informasi akun simulasi.'
     };
   }
 
@@ -74,13 +74,13 @@ function getCurrentSession() {
 function requireRole(allowedRole) {
   const session = getCurrentSession();
   if (!session) {
-    window.location.href = 'index.html';
+    window.location.href = 'login.html';
     return null;
   }
 
   if (allowedRole && session.role !== allowedRole) {
     const target = USERS_DB.find((u) => u.role === session.role);
-    window.location.href = target ? target.redirect : 'index.html';
+    window.location.href = target ? target.redirect : 'login.html';
     return null;
   }
 
@@ -90,5 +90,5 @@ function requireRole(allowedRole) {
 // Proses Logout
 function logoutUser() {
   localStorage.removeItem(STORAGE_KEYS.SESSION);
-  window.location.href = 'index.html';
+  window.location.href = 'login.html';
 }

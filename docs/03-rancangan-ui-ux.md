@@ -20,7 +20,7 @@
 
 Wireframe berikut adalah representasi struktur/layout, bukan screenshot atau mockup visual final.
 
-### A. Login (`index.html`)
+### A. Login (`login.html`)
 
 ```text
 ┌────────────────────────────────────────────────────┐
@@ -109,3 +109,9 @@ Checklist yang perlu dipenuhi dan diuji:
 ## 6. Mockup Visual Final
 
 Mockup visual final belum dilampirkan pada dokumen ini. Gunakan screenshot dari halaman Login, Owner, Kasir, dan Dapur pada browser sebagai bukti tampilan final, lalu tempatkan pada laporan atau lampiran presentasi. Jangan menyebut wireframe teks di atas sebagai mockup final.
+
+
+Catatan navigasi: `index.html` merupakan pintu masuk website dan mengarahkan
+pengunjung ke `beranda.html`. Form autentikasi tersedia pada `login.html`.
+Kredensial akun simulasi dijelaskan pada halaman Bantuan, bukan melalui tombol
+pengisian otomatis di halaman Login.

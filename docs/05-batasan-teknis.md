@@ -63,3 +63,11 @@ python3 -m http.server 8000
 ```
 
 Lalu buka `http://localhost:8000/index.html`. `fetch()` untuk JSON tidak diandalkan ketika halaman dibuka langsung menggunakan `file://`.
+
+
+## 8. Rute Halaman
+
+- `index.html` mengarahkan pengunjung ke halaman Beranda.
+- `beranda.html` menjadi halaman publik utama.
+- `login.html` digunakan untuk autentikasi simulasi.
+- Tombol Masuk Sistem dan proses logout mengarah ke `login.html`.

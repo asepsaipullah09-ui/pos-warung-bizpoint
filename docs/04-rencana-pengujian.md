@@ -83,3 +83,14 @@ Simpan screenshot dengan nama yang konsisten, misalnya `T-01-login.png`, `T-02-o
 | T-28 | Membuka Kontak. | Nama usaha dan lokasi tampil. | Berhasil: halaman Kontak dan datanya tampil |
 | T-29 | Membuka halaman 404. | Pesan dan navigasi tampil. | Berhasil: halaman 404 tampil |
 | T-30 | Menggunakan tautan Bantuan dan Kontak. | Semua tautan membuka halaman benar. | Perlu diuji |
+
+
+## 7. Pengujian Perubahan Rute Awal dan Login
+
+| ID | Skenario | Hasil yang diharapkan | Status |
+|---|---|---|---|
+| T-31 | Membuka `index.html`. | Pengunjung diarahkan ke Beranda. | Perlu diuji |
+| T-32 | Membuka `login.html`. | Form login tampil tanpa tombol akun demo. | Perlu diuji |
+| T-33 | Klik Masuk Sistem dari halaman publik. | Halaman `login.html` terbuka. | Perlu diuji |
+| T-34 | Logout dari dashboard. | Pengguna diarahkan ke `login.html`. | Perlu diuji |
+| T-35 | Login gagal. | Pesan kesalahan tampil dan tautan Bantuan tersedia. | Perlu diuji |
