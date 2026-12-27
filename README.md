@@ -1,6 +1,6 @@
 # POS Warung BizPoint — WARMINDO Warkop Tri Sekawan
 
-Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional WARMINDO Warkop Tri Sekawan di Bizpoint, Tangerang.
+Aplikasi Point of Sale (POS) berbasis web untuk membantu pencatatan transaksi dan pengelolaan operasional WARMINDO Warkop Tri Sekawan di Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang.
 
 > **Status proyek:** aplikasi simulasi untuk Project Praktikum Desain Web (Modul 10). Data operasional disimpan di browser menggunakan `localStorage`; aplikasi ini tidak menggunakan database server.
 
@@ -50,12 +50,19 @@ Akun demo dan pemeriksaan role berada di `js/auth.js`. Kredensial demo ditujukan
 
 ```text
 pos-warung-bizpoint/
+├── beranda.html
+├── profil.html
+├── bantuan.html
+├── kontak.html
+├── 404.html
 ├── index.html
 ├── kasir.html
 ├── owner.html
 ├── dapur.html
 ├── css/
 │   ├── global.css
+│   ├── beranda.css
+│   ├── informasi.css
 │   ├── login.css
 │   ├── kasir.css
 │   ├── owner.css
@@ -82,6 +89,9 @@ pos-warung-bizpoint/
 
 - `beranda.html`: halaman publik untuk memperkenalkan WARMINDO Warkop Tri Sekawan.
 - `profil.html`: profil usaha, konteks studi kasus, dan dokumentasi lapangan.
+- `bantuan.html`: panduan dan FAQ Owner, Kasir, dan Dapur.
+- `kontak.html`: informasi identitas dan lokasi usaha.
+- `404.html`: halaman alamat yang tidak ditemukan.
 - `index.html`: login simulasi untuk Owner, Kasir, dan Dapur/Barista.
 
 Buka `http://localhost:8000/beranda.html` untuk melihat halaman Beranda.
@@ -107,6 +117,7 @@ Lihat akun yang disediakan di bagian demo pada halaman login. Kredensial simulas
 - [Rancangan UI/UX](docs/03-rancangan-ui-ux.md)
 - [Rencana Pengujian](docs/04-rencana-pengujian.md)
 - [Batasan Teknis](docs/05-batasan-teknis.md)
+- [Dokumentasi Lapangan](docs/06-dokumentasi-lapangan.md)
 - [Panduan Migrasi Katalog](docs/MIGRASI_KATALOG.md)
 
 ## Catatan Penting

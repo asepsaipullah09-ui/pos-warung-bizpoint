@@ -3,7 +3,7 @@
 ## Identitas Usaha
 
 - **Nama usaha:** WARMINDO Warkop Tri Sekawan.
-- **Lokasi studi kasus:** Foodcourt Bizpoint, Tangerang Selatan, Banten.
+- **Lokasi studi kasus:** Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang, Banten.
 - **Jenis usaha:** Warung makan Indomie, minuman sachet/kopi, dan barang warung.
 - **Sumber dokumentasi:** Foto lapangan yang disediakan pemilik usaha.
 

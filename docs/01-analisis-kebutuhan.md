@@ -4,7 +4,7 @@
 
 - **Nama sistem:** POS Warung BizPoint
 - **Objek studi kasus:** WARMINDO Warkop Tri Sekawan
-- **Lokasi usaha:** Bizpoint, Tangerang, Banten
+- **Lokasi usaha:** Foodcourt Bizpoint, Cikupa, Kabupaten Tangerang, Banten
 - **Jenis sistem:** Point of Sale (POS) dan pengelolaan antrean pesanan
 - **Pengguna sistem:** Owner, Kasir, dan Dapur/Barista
 

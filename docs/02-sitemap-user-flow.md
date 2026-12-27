@@ -5,6 +5,12 @@
 ```text
 POS Warung BizPoint
 │
+├── beranda.html — Beranda publik
+├── profil.html — Profil usaha
+├── bantuan.html — Panduan dan FAQ
+├── kontak.html — Informasi lokasi usaha
+├── 404.html — Halaman tidak ditemukan
+│
 ├── index.html — Login Simulasi
 │   ├── Login Owner      → owner.html
 │   ├── Login Kasir      → kasir.html
@@ -132,8 +138,8 @@ Ubah status Dimasak → Selesai
 | Status / Riwayat | Riwayat Kasir dan status antrean Dapur. | Ada |
 | Profil Pengguna | Belum ada halaman profil khusus. | Belum ada |
 | Notifikasi / Pesan | Toast dan status antrean tersedia; halaman notifikasi khusus belum ada. | Parsial |
-| Bantuan / FAQ | Belum ada. | Belum ada |
-| Kontak | Belum ada halaman kontak usaha. | Belum ada |
-| Halaman 404 | Belum ada halaman 404 khusus. | Belum ada |
+| Bantuan / FAQ | `bantuan.html` | Ada |
+| Kontak | `kontak.html` | Ada |
+| Halaman 404 | `404.html` | Ada; perlu dukungan hosting untuk otomatis ditampilkan. |
 
 **Catatan:** Tabel standar Modul 10 dipetakan ke kebutuhan POS. Halaman pelanggan, profil, atau notifikasi khusus tidak harus dipaksakan menjadi modul besar apabila kebutuhan sistem dapat dipenuhi dengan komponen yang lebih sederhana. Keputusan akhirnya perlu mengikuti instruksi dosen.

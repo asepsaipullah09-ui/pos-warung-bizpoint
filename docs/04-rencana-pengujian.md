@@ -73,3 +73,13 @@ Sediakan screenshot berikut dari browser ketika pengujian final dilakukan:
 8. Tampilan responsif pada ponsel atau emulator browser.
 
 Simpan screenshot dengan nama yang konsisten, misalnya `T-01-login.png`, `T-02-owner.png`, dan seterusnya.
+
+
+## 6. Pengujian Halaman Informasi
+
+| ID | Skenario | Hasil yang diharapkan | Status |
+|---|---|---|---|
+| T-27 | Membuka Bantuan dan FAQ. | Panduan dan jawaban tampil. | Perlu diuji |
+| T-28 | Membuka Kontak. | Nama usaha dan lokasi tampil. | Perlu diuji |
+| T-29 | Membuka halaman 404. | Pesan dan navigasi tampil. | Perlu diuji |
+| T-30 | Menggunakan tautan Bantuan dan Kontak. | Semua tautan membuka halaman benar. | Perlu diuji |
