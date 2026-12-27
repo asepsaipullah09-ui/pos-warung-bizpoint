@@ -52,7 +52,10 @@ function renderMenuGrid() {
 
   grid.innerHTML = filtered
     .map((item) => {
-      const stockUnknown = item.stok == null || item.stok === '';
+      const stockUnknown =
+        item.stok == null ||
+        item.stok === '' ||
+        !Number.isFinite(Number(item.stok));
       const stockValue = stockUnknown ? null : Number(item.stok);
       const isExpired =
         item.status !== 'Aktif' ||
@@ -72,9 +75,11 @@ function renderMenuGrid() {
         subLabel = `Eceran: ${formatRupiah(item.hargaEceran)}/btg`;
       }
 
-      const stockDisplay = item.kategori === 'Rokok'
+      const stockDisplay = stockUnknown
+        ? 'Belum diverifikasi'
+        : item.kategori === 'Rokok'
         ? `${Number((stockValue * Math.max(1, Number(item.isi) || 1)).toFixed(4)).toLocaleString('id-ID', { maximumFractionDigits: 4 })} batang`
-        : `${stockValue.toFixed(stockValue % 1 === 0 ? 0 : 1)} ${item.satuan || 'unit'}`;
+        : `${stockValue.toLocaleString('id-ID', { maximumFractionDigits: 1 })} ${item.satuan || 'unit'}`;
 
       const stokBadge = item.status !== 'Aktif'
         ? `<span class="badge badge-danger">${item.status}</span>`
@@ -177,16 +182,39 @@ function handleSelectMenu(itemId) {
     `;
   } else if (item.kategori === 'Rokok') {
     noteGroup.style.display = 'none';
+
+    const isiPerBungkus = Math.max(1, Number(item.isi) || 1);
+
     optionsHTML += `
       <label class="variant-radio">
-        <span><input type="radio" name="varianOpt" value="1 Bungkus (${item.isi} btg)" data-price="${item.hargaMentah}" data-cook="false" data-stock="1" checked /> Per Bungkus</span>
+        <span>
+          <input type="radio" name="varianOpt"
+            value="1 Bungkus (${isiPerBungkus} btg)"
+            data-price="${item.hargaMentah}"
+            data-cook="false"
+            data-stock="1"
+            checked />
+          Per Bungkus (${isiPerBungkus} batang)
+        </span>
         <strong>${formatRupiah(item.hargaMentah)}</strong>
       </label>
-      <label class="variant-radio">
-        <span><input type="radio" name="varianOpt" value="Eceran 1 Batang" data-price="${item.hargaEceran}" data-cook="false" data-stock="${1 / (Number(item.isi) || 12)}" /> Eceran Per Batang</span>
-        <strong>${formatRupiah(item.hargaEceran)}</strong>
-      </label>
     `;
+
+    if (Number(item.hargaEceran) > 0) {
+      optionsHTML += `
+        <label class="variant-radio">
+          <span>
+            <input type="radio" name="varianOpt"
+              value="Eceran 1 Batang"
+              data-price="${item.hargaEceran}"
+              data-cook="false"
+              data-stock="${1 / isiPerBungkus}" />
+            Eceran Per Batang
+          </span>
+          <strong>${formatRupiah(item.hargaEceran)}</strong>
+        </label>
+      `;
+    }
   }
 
   optionsContainer.innerHTML = optionsHTML;
