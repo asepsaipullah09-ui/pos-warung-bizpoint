@@ -44,24 +44,42 @@ function refreshOwnerDashboard() {
 
   const estProfit = Math.max(0, totalOmzet - totalModal);
 
-  // Cari barang stok menipis atau expired
-  const lowStockItems = menuList.filter((m) => m.status === 'Aktif' && m.stok <= m.stokMin);
-  const expiredItems = menuList.filter((m) => m.status !== 'Aktif');
+  // Pisahkan stok yang belum diverifikasi, menipis, dan barang tidak aktif
+  const unverifiedItems = menuList.filter(
+    (m) => m.status === 'Aktif' &&
+      (m.stok == null || m.stok === '' || !Number.isFinite(Number(m.stok)))
+  );
+  const lowStockItems = menuList.filter(
+    (m) => m.status === 'Aktif' &&
+      m.stok != null &&
+      Number.isFinite(Number(m.stok)) &&
+      Number(m.stok) <= Number(m.stokMin)
+  );
+  const inactiveItems = menuList.filter((m) => m.status !== 'Aktif');
 
   document.getElementById('kpiOmzet').textContent = formatRupiah(totalOmzet);
   document.getElementById('kpiProfit').textContent = formatRupiah(estProfit);
   document.getElementById('kpiOrders').textContent = `${orders.length} Transaksi`;
-  document.getElementById('kpiAlertCount').textContent = `${lowStockItems.length + expiredItems.length} Item`;
+  document.getElementById('kpiAlertCount').textContent =
+    `${unverifiedItems.length + lowStockItems.length + inactiveItems.length} Item`;
 
   const banner = document.getElementById('lowStockBanner');
   const tagsBox = document.getElementById('lowStockTags');
-  if (lowStockItems.length > 0) {
+  const attentionItems = [
+    ...unverifiedItems.map((i) =>
+      `<span class="alert-tag">${i.nama} (Stok belum diverifikasi)</span>`
+    ),
+    ...lowStockItems.map((i) =>
+      `<span class="alert-tag">${i.nama} (Sisa: ${i.stok} / Min: ${i.stokMin})</span>`
+    )
+  ];
+
+  if (attentionItems.length > 0) {
     banner.classList.add('show');
-    tagsBox.innerHTML = lowStockItems
-      .map((i) => `<span class="alert-tag">${i.nama} (Sisa: ${i.stok} / Min: ${i.stokMin})</span>`)
-      .join('');
+    tagsBox.innerHTML = attentionItems.join('');
   } else {
     banner.classList.remove('show');
+    tagsBox.innerHTML = '';
   }
 
   renderOwnerMenuTable();
@@ -89,7 +107,10 @@ function renderOwnerMenuTable() {
 
   tbody.innerHTML = filtered
     .map((m) => {
-      const isLow = m.status === 'Aktif' && m.stok <= m.stokMin;
+      const stockUnknown = m.stok == null || m.stok === '' ||
+        !Number.isFinite(Number(m.stok));
+      const isLow = m.status === 'Aktif' && !stockUnknown &&
+        Number(m.stok) <= Number(m.stokMin);
       const isExpired = m.status !== 'Aktif';
       const imagePath = getMenuImagePath(m);
       const fallbackImage = getMenuFallbackImagePath(m);
@@ -100,7 +121,9 @@ function renderOwnerMenuTable() {
       if (m.hargaEceran > 0) hargaDetail += `<br /><small>Eceran: ${formatRupiah(m.hargaEceran)}/btg</small>`;
 
       const statusBadge = isExpired
-        ? `<span class="badge badge-danger">Expired</span>`
+        ? `<span class="badge badge-danger">${m.status}</span>`
+        : stockUnknown
+        ? `<span class="badge badge-warning">Belum Diverifikasi</span>`
         : isLow
         ? `<span class="badge badge-warning">Menipis</span>`
         : `<span class="badge badge-success">Aktif</span>`;
@@ -122,7 +145,7 @@ function renderOwnerMenuTable() {
           <td>${m.kategori}</td>
           <td>
             <strong style="color:${isLow ? 'var(--danger)' : 'inherit'};">
-              ${Number(m.stok).toFixed(m.stok % 1 === 0 ? 0 : 1)}
+              ${stockUnknown ? 'Belum diverifikasi' : Number(m.stok).toFixed(Number(m.stok) % 1 === 0 ? 0 : 1)}
             </strong>
             <small style="color:var(--text-muted);"> / min ${m.stokMin}</small>
           </td>
@@ -164,7 +187,7 @@ function openMenuModal(itemId = null) {
     document.getElementById('fGambar').value = item.gambar || '';
     document.getElementById('fSatuan').value = item.satuan;
     document.getElementById('fIsi').value = item.isi;
-    document.getElementById('fStok').value = item.stok;
+    document.getElementById('fStok').value = item.stok ?? '';
     document.getElementById('fStokMin').value = item.stokMin;
     document.getElementById('fModal').value = item.modal;
     document.getElementById('fHargaMentah').value = item.hargaMentah;
@@ -186,6 +209,12 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
   const kategori = document.getElementById('fKategori').value;
   const hargaMasak = Number(document.getElementById('fHargaMasak').value || 0);
   const gambar = document.getElementById('fGambar').value.trim();
+  const stockRaw = document.getElementById('fStok').value.trim();
+
+  if (stockRaw === '' || !Number.isFinite(Number(stockRaw)) || Number(stockRaw) < 0) {
+    showToast('Masukkan stok fisik aktual yang sudah diverifikasi.');
+    return;
+  }
 
   if (gambar && !isValidMenuImagePath(gambar)) {
     showToast('Gunakan path lokal images/menu/nama-gambar.jpg atau URL gambar HTTPS yang valid.');
@@ -198,7 +227,7 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
     gambar,
     satuan: document.getElementById('fSatuan').value.trim(),
     isi: Number(document.getElementById('fIsi').value || 1),
-    stok: Number(document.getElementById('fStok').value || 0),
+    stok: Number(stockRaw),
     stokMin: Number(document.getElementById('fStokMin').value || 0),
     modal: Number(document.getElementById('fModal').value || 0),
     modalEceran: 0,
@@ -239,6 +268,10 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
 function openRestockModal(itemId) {
   const item = getMenu().find((m) => m.id === itemId);
   if (!item) return;
+  if (item.stok == null || !Number.isFinite(Number(item.stok))) {
+    showToast('Stok belum diverifikasi. Gunakan Edit untuk mengisi stok fisik aktual.');
+    return;
+  }
   document.getElementById('restockItemId').value = item.id;
   document.getElementById('restockTitle').textContent = `Restok: ${item.nama}`;
   document.getElementById('restockAmount').value = item.isi || 10;
@@ -252,8 +285,12 @@ function confirmRestock() {
 
   const menuList = getMenu();
   const target = menuList.find((m) => m.id === id);
+  if (!target || target.stok == null || !Number.isFinite(Number(target.stok))) {
+    showToast('Stok awal belum diverifikasi. Isi stok aktual melalui Edit barang.');
+    return;
+  }
   if (target) {
-    target.stok = Number((target.stok + addQty).toFixed(2));
+    target.stok = Number((Number(target.stok) + addQty).toFixed(2));
     if (target.stok > 0 && target.status !== 'Aktif') target.status = 'Aktif';
     saveMenu(menuList);
     showToast(`Stok ${target.nama} bertambah +${addQty}!`);
@@ -342,4 +379,9 @@ function handleResetDemo() {
 }
 
 // --- INISIALISASI HALAMAN OWNER ---
-refreshOwnerDashboard();
+appReady
+  .then(() => refreshOwnerDashboard())
+  .catch((error) => {
+    console.error('Gagal memuat dashboard owner:', error);
+    showToast('Gagal memuat data aplikasi.');
+  });

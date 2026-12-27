@@ -152,5 +152,10 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-// Inisialisasi tampilan awal
-renderKitchenTickets();
+// Inisialisasi tampilan setelah data siap
+appReady
+  .then(() => renderKitchenTickets())
+  .catch((error) => {
+    console.error('Gagal memuat antrean dapur:', error);
+    showToast('Gagal memuat data aplikasi.');
+  });

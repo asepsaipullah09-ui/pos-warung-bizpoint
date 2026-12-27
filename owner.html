@@ -53,15 +53,15 @@
         <div class="kpi-sub">Struk tercatat di sistem</div>
       </div>
       <div class="kpi-card alert">
-        <div class="kpi-label">Perlu Restok / Expired</div>
+        <div class="kpi-label">Perlu Perhatian Inventaris</div>
         <div id="kpiAlertCount" class="kpi-value" style="color: var(--danger);">0 Item</div>
-        <div class="kpi-sub">Stok &le; batas minimal atau expired</div>
+        <div class="kpi-sub">Stok belum diverifikasi, menipis, atau tidak dijual</div>
       </div>
     </section>
 
     <!-- BANNER PERINGATAN STOK MENIPIS -->
     <section id="lowStockBanner" class="alert-banner">
-      <h4>Peringatan Stok Menipis (Segera Kulakan):</h4>
+      <h4>Perhatian Inventaris (Verifikasi Stok / Restok):</h4>
       <div id="lowStockTags" class="alert-tags"></div>
     </section>
 
@@ -243,6 +243,7 @@
           <label for="fStatus">Status Ketersediaan</label>
           <select id="fStatus" class="form-control">
             <option value="Aktif">Aktif (Tersedia di Kasir)</option>
+            <option value="Tidak Dijual">Tidak Dijual</option>
             <option value="Expired / Tidak Tersedia">Expired / Tidak Tersedia</option>
           </select>
         </div>

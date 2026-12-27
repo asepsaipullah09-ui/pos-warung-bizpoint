@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "store": "Warkop Mang Ujang",
+  "source": "BARANG_WARUNG.xlsx (data bulan sebelumnya)",
+  "note": "Bahan baku dan perlengkapan tidak masuk katalog kasir karena tidak dijual satuan.",
+  "items": [
+    {
+      "id": "BB-001",
+      "nama": "Tissue Tessa",
+      "stokMinCatatan": "2",
+      "stokAktual": null,
+      "modalBeli": 19100,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 5
+      }
+    },
+    {
+      "id": "BB-002",
+      "nama": "Teh Celup",
+      "stokMinCatatan": "6 Dus",
+      "stokAktual": null,
+      "modalBeli": 8000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 6
+      }
+    },
+    {
+      "id": "BB-003",
+      "nama": "Kacang Ijo",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 28000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 7
+      }
+    },
+    {
+      "id": "BB-004",
+      "nama": "Ketan Putih",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 0,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 8
+      }
+    },
+    {
+      "id": "BB-005",
+      "nama": "Ketan Item",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 0,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 9
+      }
+    },
+    {
+      "id": "BB-006",
+      "nama": "Gula",
+      "stokMinCatatan": "4 Kg",
+      "stokAktual": null,
+      "modalBeli": 18000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 10
+      }
+    },
+    {
+      "id": "BB-007",
+      "nama": "Bawang Goreng",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 7000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 11
+      }
+    },
+    {
+      "id": "BB-008",
+      "nama": "Vanillie",
+      "stokMinCatatan": "1 Pack",
+      "stokAktual": null,
+      "modalBeli": 12000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 12
+      }
+    },
+    {
+      "id": "BB-009",
+      "nama": "Garam",
+      "stokMinCatatan": "6 Pack",
+      "stokAktual": null,
+      "modalBeli": 2500,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 13
+      }
+    },
+    {
+      "id": "BB-010",
+      "nama": "Lada Botol",
+      "stokMinCatatan": "2 Botol",
+      "stokAktual": null,
+      "modalBeli": 2000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 14
+      }
+    },
+    {
+      "id": "BB-011",
+      "nama": "Tissue Gulung",
+      "stokMinCatatan": "2",
+      "stokAktual": null,
+      "modalBeli": 10000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 15
+      }
+    },
+    {
+      "id": "BB-012",
+      "nama": "Pasta",
+      "stokMinCatatan": "4",
+      "stokAktual": null,
+      "modalBeli": 8000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 16
+      }
+    },
+    {
+      "id": "BB-013",
+      "nama": "Kecap",
+      "stokMinCatatan": "2",
+      "stokAktual": null,
+      "modalBeli": 10000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 17
+      }
+    },
+    {
+      "id": "BB-014",
+      "nama": "Tutup Cup",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 3000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 18
+      }
+    },
+    {
+      "id": "BB-015",
+      "nama": "Sendok Plastik",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 7000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 19
+      }
+    },
+    {
+      "id": "BB-016",
+      "nama": "Plastik 1/2",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 12000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 20
+      }
+    },
+    {
+      "id": "BB-017",
+      "nama": "Plastik 1/4",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 12000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 21
+      }
+    },
+    {
+      "id": "BB-018",
+      "nama": "Cup Kecil",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 8000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 22
+      }
+    },
+    {
+      "id": "BB-019",
+      "nama": "Cup Besar",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 10000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 23
+      }
+    },
+    {
+      "id": "BB-020",
+      "nama": "Karet",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 7000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 24
+      }
+    },
+    {
+      "id": "BB-021",
+      "nama": "Plastik Item",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 6000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 25
+      }
+    },
+    {
+      "id": "BB-022",
+      "nama": "Plastik Danil",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 12000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 26
+      }
+    },
+    {
+      "id": "BB-023",
+      "nama": "Terigu",
+      "stokMinCatatan": "4 Kg",
+      "stokAktual": null,
+      "modalBeli": 10000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 27
+      }
+    },
+    {
+      "id": "BB-024",
+      "nama": "Minyak",
+      "stokMinCatatan": "4 Kg",
+      "stokAktual": null,
+      "modalBeli": 17000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 28
+      }
+    },
+    {
+      "id": "BB-025",
+      "nama": "Teh Tubruk",
+      "stokMinCatatan": "1 Pack",
+      "stokAktual": null,
+      "modalBeli": 4500,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 29
+      }
+    },
+    {
+      "id": "BB-026",
+      "nama": "Saos",
+      "stokMinCatatan": "2",
+      "stokAktual": null,
+      "modalBeli": 3500,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 30
+      }
+    },
+    {
+      "id": "BB-027",
+      "nama": "Sasa",
+      "stokMinCatatan": "2 Renteng",
+      "stokAktual": null,
+      "modalBeli": 13000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 31
+      }
+    },
+    {
+      "id": "BB-028",
+      "nama": "Sedotan",
+      "stokMinCatatan": "2 Pack",
+      "stokAktual": null,
+      "modalBeli": 8000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 32
+      }
+    },
+    {
+      "id": "BB-029",
+      "nama": "Tepung Beras",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 0,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 33
+      }
+    },
+    {
+      "id": "BB-030",
+      "nama": "Telur",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 0,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 34
+      }
+    },
+    {
+      "id": "BB-031",
+      "nama": "Jeruk",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 0,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 35
+      }
+    },
+    {
+      "id": "BB-032",
+      "nama": "Pandan",
+      "stokMinCatatan": "Rp5,000",
+      "stokAktual": null,
+      "modalBeli": 3000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 36
+      }
+    },
+    {
+      "id": "BB-033",
+      "nama": "Kelapa",
+      "stokMinCatatan": "Rp10,000",
+      "stokAktual": null,
+      "modalBeli": 8000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 37
+      }
+    },
+    {
+      "id": "BB-034",
+      "nama": "Sterofoam",
+      "stokMinCatatan": "1 Pack",
+      "stokAktual": null,
+      "modalBeli": 15000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 38
+      }
+    },
+    {
+      "id": "BB-035",
+      "nama": "Cesim",
+      "stokMinCatatan": "2 Kg",
+      "stokAktual": null,
+      "modalBeli": 10000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 39
+      }
+    },
+    {
+      "id": "BB-036",
+      "nama": "Sendok Kecil",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 1000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 40
+      }
+    },
+    {
+      "id": "BB-037",
+      "nama": "Sendok Besar",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 1000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 41
+      }
+    },
+    {
+      "id": "BB-038",
+      "nama": "Garpuh",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 13000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 42
+      }
+    },
+    {
+      "id": "BB-039",
+      "nama": "Pisin",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 2300,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 43
+      }
+    },
+    {
+      "id": "BB-040",
+      "nama": "Gelas Besar",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 3500,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 44
+      }
+    },
+    {
+      "id": "BB-041",
+      "nama": "Mangkok Mie",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 6000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 45
+      }
+    },
+    {
+      "id": "BB-042",
+      "nama": "Gelas Kecil",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 17000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 46
+      }
+    },
+    {
+      "id": "BB-043",
+      "nama": "Mangkok Bubur",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 6000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 47
+      }
+    },
+    {
+      "id": "BB-044",
+      "nama": "Gas",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 24000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 48
+      }
+    },
+    {
+      "id": "BB-045",
+      "nama": "Galon",
+      "stokMinCatatan": "-",
+      "stokAktual": null,
+      "modalBeli": 6000,
+      "status": "Barang Tidak Dijual",
+      "sumber": {
+        "sheet": "Bahan Baku Warung",
+        "row": 49
+      }
+    }
+  ]
+}

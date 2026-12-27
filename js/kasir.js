@@ -52,7 +52,13 @@ function renderMenuGrid() {
 
   grid.innerHTML = filtered
     .map((item) => {
-      const isExpired = item.status !== 'Aktif' || item.stok <= 0;
+      const stockUnknown = item.stok == null || item.stok === '';
+      const stockValue = stockUnknown ? null : Number(item.stok);
+      const isExpired =
+        item.status !== 'Aktif' ||
+        stockUnknown ||
+        !Number.isFinite(stockValue) ||
+        stockValue <= 0;
       const fallbackImage = getMenuFallbackImagePath(item);
       const imagePath = getMenuImagePath(item).replace(/&/g, '&amp;');
       let priceLabel = formatRupiah(item.hargaMentah);
@@ -66,9 +72,13 @@ function renderMenuGrid() {
         subLabel = `Eceran: ${formatRupiah(item.hargaEceran)}/btg`;
       }
 
-      const stokBadge = isExpired
-        ? `<span class="badge badge-danger">${item.status === 'Aktif' ? 'Habis' : 'Expired'}</span>`
-        : `<span class="badge ${item.stok <= item.stokMin ? 'badge-warning' : 'badge-success'}">Stok: ${Number(item.stok).toFixed(item.stok % 1 === 0 ? 0 : 1)}</span>`;
+      const stokBadge = item.status !== 'Aktif'
+        ? `<span class="badge badge-danger">${item.status}</span>`
+        : stockUnknown || !Number.isFinite(stockValue)
+        ? `<span class="badge badge-warning">Stok belum diverifikasi</span>`
+        : stockValue <= 0
+        ? `<span class="badge badge-danger">Habis</span>`
+        : `<span class="badge ${stockValue <= Number(item.stokMin) ? 'badge-warning' : 'badge-success'}">Stok: ${stockValue.toFixed(stockValue % 1 === 0 ? 0 : 1)}</span>`;
 
       return `
         <div class="menu-card ${isExpired ? 'disabled' : ''}" onclick="${isExpired ? '' : `handleSelectMenu('${item.id}')`}">
@@ -211,6 +221,11 @@ function closeModal(modalId) {
 // --- KERANJANG BELANJA ---
 function addToCart(entry) {
   const menuItem = getMenu().find((m) => m.id === entry.itemId);
+  if (!menuItem || menuItem.stok == null || !Number.isFinite(Number(menuItem.stok))) {
+    showToast(`Stok ${entry.nama} belum diverifikasi oleh Owner!`);
+    return;
+  }
+
   const existingIdx = cart.findIndex(
     (c) => c.itemId === entry.itemId && c.varian === entry.varian && c.catatan === entry.catatan
   );
@@ -219,7 +234,7 @@ function addToCart(entry) {
     .filter((c) => c.itemId === entry.itemId)
     .reduce((sum, c) => sum + c.qty * c.pengurangStok, 0);
 
-  if (currentUsedStock + entry.pengurangStok > menuItem.stok) {
+  if (currentUsedStock + entry.pengurangStok > Number(menuItem.stok)) {
     showToast(`Stok ${entry.nama} tidak mencukupi!`);
     return;
   }
@@ -244,7 +259,12 @@ function changeCartQty(index, delta) {
       .filter((c) => c.itemId === itemInCart.itemId)
       .reduce((sum, c) => sum + c.qty * c.pengurangStok, 0);
 
-    if (currentUsedStock + itemInCart.pengurangStok > menuItem.stok) {
+    if (!menuItem || menuItem.stok == null || !Number.isFinite(Number(menuItem.stok))) {
+      showToast(`Stok ${itemInCart.nama} belum diverifikasi!`);
+      return;
+    }
+
+    if (currentUsedStock + itemInCart.pengurangStok > Number(menuItem.stok)) {
       showToast(`Stok ${itemInCart.nama} maksimal tercapai!`);
       return;
     }
@@ -365,13 +385,40 @@ function processCheckout() {
     return;
   }
 
-  // 1. Potong stok barang di localStorage
+  // 1. Validasi ulang stok sebelum transaksi disimpan
   const menuList = getMenu();
+  const stockRequirements = new Map();
+
+  cart.forEach((c) => {
+    const current = stockRequirements.get(c.itemId) || {
+      qty: 0,
+      nama: c.nama
+    };
+    current.qty += c.qty * c.pengurangStok;
+    stockRequirements.set(c.itemId, current);
+  });
+
+  for (const [itemId, requirement] of stockRequirements) {
+    const target = menuList.find((m) => m.id === itemId);
+
+    if (
+      !target ||
+      target.stok == null ||
+      !Number.isFinite(Number(target.stok)) ||
+      Number(target.stok) < requirement.qty
+    ) {
+      showToast(`Stok ${requirement.nama} belum tersedia atau tidak mencukupi!`);
+      return;
+    }
+  }
+
+  // 2. Potong stok setelah seluruh item lolos validasi
   cart.forEach((c) => {
     const target = menuList.find((m) => m.id === c.itemId);
-    if (target) {
-      target.stok = Math.max(0, Number((target.stok - c.qty * c.pengurangStok).toFixed(4)));
-    }
+    target.stok = Math.max(
+      0,
+      Number((Number(target.stok) - c.qty * c.pengurangStok).toFixed(4))
+    );
   });
   saveMenu(menuList);
 
@@ -542,5 +589,12 @@ function reprintReceipt(orderId) {
 }
 
 // --- INISIALISASI HALAMAN KASIR ---
-renderMenuGrid();
-populateTableDropdown();
+appReady
+  .then(() => {
+    renderMenuGrid();
+    populateTableDropdown();
+  })
+  .catch((error) => {
+    console.error('Gagal memuat katalog kasir:', error);
+    showToast('Gagal memuat data katalog. Periksa server dan file JSON.');
+  });
