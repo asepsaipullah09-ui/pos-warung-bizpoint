@@ -29,7 +29,7 @@ Hasil di bawah berdasarkan pengujian manual yang dilaporkan oleh pengelola aplik
 
 | ID | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|
-| T-12 | Login dengan role yang benar. | Pengguna diarahkan ke dashboard role yang tepat. | Belum diuji ulang akhir |
+| T-12 | Login dengan role yang benar. | Pengguna diarahkan ke dashboard role yang tepat. | Berhasil: login Owner, Kasir, dan Dapur |
 | T-13 | Membuka dashboard role lain tanpa izin. | Sistem mengarahkan kembali ke halaman yang sesuai. | Belum diuji ulang akhir |
 | T-14 | Menjual rokok eceran satu batang. | Stok berkurang tepat satu batang. | Berhasil dilaporkan |
 | T-15 | Menjual rokok satu bungkus. | Stok berkurang satu bungkus sesuai isi per pack. | Perlu regresi akhir |
@@ -40,9 +40,9 @@ Hasil di bawah berdasarkan pengujian manual yang dilaporkan oleh pengelola aplik
 | T-20 | Pembayaran tunai kurang dari total. | Checkout ditolak. | Belum diuji ulang akhir |
 | T-21 | Data bertahan setelah browser di-refresh pada origin yang sama. | Data `localStorage` tetap tersedia. | Belum diuji ulang akhir |
 | T-22 | Dua tab pada browser/origin sama. | Perubahan antrean yang menggunakan event `storage` diperbarui pada tab lain. | Belum diuji ulang akhir |
-| T-23 | Tampilan pada lebar 360 px dan 390 px. | Tidak ada elemen utama terpotong atau bertumpuk. | Belum diuji |
-| T-24 | Tampilan pada tablet sekitar 768 px. | Layout tetap terbaca dan dapat dioperasikan. | Belum diuji |
-| T-25 | Tampilan desktop. | Katalog, keranjang, tabel, dan navigasi dapat digunakan. | Perlu regresi akhir |
+| T-23 | Tampilan pada lebar 360 px dan 390 px. | Tidak ada elemen utama terpotong atau bertumpuk. | Parsial: 390 px berhasil; 360 px belum diuji |
+| T-24 | Tampilan pada tablet sekitar 768 px. | Layout tetap terbaca dan dapat dioperasikan. | Berhasil: 768 px |
+| T-25 | Tampilan desktop. | Katalog, keranjang, tabel, dan navigasi dapat digunakan. | Berhasil: 1280 px |
 | T-26 | Nilai stok kosong, negatif, pecahan yang tidak diizinkan, dan jumlah tidak valid. | Validasi menolak nilai yang tidak sah. | Perlu regresi akhir |
 
 ## 4. Pemeriksaan Teknis
@@ -79,7 +79,7 @@ Simpan screenshot dengan nama yang konsisten, misalnya `T-01-login.png`, `T-02-o
 
 | ID | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|
-| T-27 | Membuka Bantuan dan FAQ. | Panduan dan jawaban tampil. | Perlu diuji |
-| T-28 | Membuka Kontak. | Nama usaha dan lokasi tampil. | Perlu diuji |
-| T-29 | Membuka halaman 404. | Pesan dan navigasi tampil. | Perlu diuji |
+| T-27 | Membuka Bantuan dan FAQ. | Panduan dan jawaban tampil. | Berhasil: halaman Bantuan tampil |
+| T-28 | Membuka Kontak. | Nama usaha dan lokasi tampil. | Berhasil: halaman Kontak dan datanya tampil |
+| T-29 | Membuka halaman 404. | Pesan dan navigasi tampil. | Berhasil: halaman 404 tampil |
 | T-30 | Menggunakan tautan Bantuan dan Kontak. | Semua tautan membuka halaman benar. | Perlu diuji |
