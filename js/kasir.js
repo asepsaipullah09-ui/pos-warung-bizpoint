@@ -72,13 +72,17 @@ function renderMenuGrid() {
         subLabel = `Eceran: ${formatRupiah(item.hargaEceran)}/btg`;
       }
 
+      const stockDisplay = item.kategori === 'Rokok'
+        ? `${Number((stockValue * Math.max(1, Number(item.isi) || 1)).toFixed(4)).toLocaleString('id-ID', { maximumFractionDigits: 4 })} batang`
+        : `${stockValue.toFixed(stockValue % 1 === 0 ? 0 : 1)} ${item.satuan || 'unit'}`;
+
       const stokBadge = item.status !== 'Aktif'
         ? `<span class="badge badge-danger">${item.status}</span>`
         : stockUnknown || !Number.isFinite(stockValue)
         ? `<span class="badge badge-warning">Stok belum diverifikasi</span>`
         : stockValue <= 0
         ? `<span class="badge badge-danger">Habis</span>`
-        : `<span class="badge ${stockValue <= Number(item.stokMin) ? 'badge-warning' : 'badge-success'}">Stok: ${stockValue.toFixed(stockValue % 1 === 0 ? 0 : 1)}</span>`;
+        : `<span class="badge ${stockValue <= Number(item.stokMin) ? 'badge-warning' : 'badge-success'}">Stok: ${stockDisplay}</span>`;
 
       return `
         <div class="menu-card ${isExpired ? 'disabled' : ''}" onclick="${isExpired ? '' : `handleSelectMenu('${item.id}')`}">
@@ -179,7 +183,7 @@ function handleSelectMenu(itemId) {
         <strong>${formatRupiah(item.hargaMentah)}</strong>
       </label>
       <label class="variant-radio">
-        <span><input type="radio" name="varianOpt" value="Eceran 1 Batang" data-price="${item.hargaEceran}" data-cook="false" data-stock="${(1 / (item.isi || 12)).toFixed(4)}" /> Eceran Per Batang</span>
+        <span><input type="radio" name="varianOpt" value="Eceran 1 Batang" data-price="${item.hargaEceran}" data-cook="false" data-stock="${1 / (Number(item.isi) || 12)}" /> Eceran Per Batang</span>
         <strong>${formatRupiah(item.hargaEceran)}</strong>
       </label>
     `;

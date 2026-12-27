@@ -11,6 +11,53 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
+// Stok internal rokok disimpan dalam ekuivalen bungkus.
+// Form Owner menampilkan jumlah batang fisik.
+function getStockInputValue(item) {
+  if (item.stok == null || item.stok === '') return '';
+
+  const stock = Number(item.stok);
+  if (!Number.isFinite(stock)) return '';
+
+  if (item.kategori === 'Rokok') {
+    const isi = Math.max(1, Number(item.isi) || 1);
+    return Number((stock * isi).toFixed(6));
+  }
+
+  return stock;
+}
+
+function formatStockNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '0';
+
+  return Number(number.toFixed(4)).toLocaleString('id-ID', {
+    maximumFractionDigits: 4
+  });
+}
+
+function formatOwnerStock(item) {
+  const stock = Number(item.stok);
+  if (!Number.isFinite(stock)) return 'Belum diverifikasi';
+
+  if (item.kategori === 'Rokok') {
+    const isi = Math.max(1, Number(item.isi) || 1);
+    return `${formatStockNumber(stock * isi)} batang`;
+  }
+
+  return `${formatStockNumber(stock)} ${item.satuan || 'unit'}`;
+}
+
+function formatMinimumStock(item) {
+  const minimum = Number(item.stokMin || 0);
+
+  if (item.kategori === 'Rokok') {
+    return `${formatStockNumber(minimum)} bungkus`;
+  }
+
+  return `${formatStockNumber(minimum)} ${item.satuan || 'unit'}`;
+}
+
 function switchOwnerTab(tabId, btnEl) {
   document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -70,7 +117,7 @@ function refreshOwnerDashboard() {
       `<span class="alert-tag">${i.nama} (Stok belum diverifikasi)</span>`
     ),
     ...lowStockItems.map((i) =>
-      `<span class="alert-tag">${i.nama} (Sisa: ${i.stok} / Min: ${i.stokMin})</span>`
+      `<span class="alert-tag">${i.nama} (Sisa: ${formatOwnerStock(i)} / Min: ${formatMinimumStock(i)})</span>`
     )
   ];
 
@@ -145,9 +192,9 @@ function renderOwnerMenuTable() {
           <td>${m.kategori}</td>
           <td>
             <strong style="color:${isLow ? 'var(--danger)' : 'inherit'};">
-              ${stockUnknown ? 'Belum diverifikasi' : Number(m.stok).toFixed(Number(m.stok) % 1 === 0 ? 0 : 1)}
+              ${stockUnknown ? 'Belum diverifikasi' : formatOwnerStock(m)}
             </strong>
-            <small style="color:var(--text-muted);"> / min ${m.stokMin}</small>
+            <small style="color:var(--text-muted);"> / min ${formatMinimumStock(m)}</small>
           </td>
           <td>${formatRupiah(m.modal)}</td>
           <td>${hargaDetail}</td>
@@ -171,6 +218,23 @@ function adjustFormFieldsByCategory() {
   document.getElementById('cookFields').style.display =
     cat === 'Mie Instan' || cat === 'Minuman & Kopi' ? 'grid' : 'none';
   document.getElementById('eceranField').style.display = cat === 'Rokok' ? 'block' : 'none';
+
+  const isRokok = cat === 'Rokok';
+  const isi = Number(document.getElementById('fIsi').value || 1);
+  const satuan = document.getElementById('fSatuan').value.trim() || 'unit';
+
+  const stockInput = document.getElementById('fStok');
+  stockInput.step = isRokok ? '1' : '0.1';
+
+  document.getElementById('fStokLabel').textContent =
+    isRokok ? 'Stok Saat Ini (Batang)' : 'Stok Saat Ini';
+
+  document.getElementById('fStokHint').textContent = isRokok
+    ? `Masukkan jumlah batang fisik. ${isi} batang = 1 bungkus.`
+    : `Masukkan jumlah stok dalam satuan ${satuan}.`;
+
+  document.getElementById('fStokMinLabel').textContent =
+    isRokok ? 'Batas Stok Minimal (Bungkus)' : 'Batas Stok Minimal';
 }
 
 function openMenuModal(itemId = null) {
@@ -187,7 +251,7 @@ function openMenuModal(itemId = null) {
     document.getElementById('fGambar').value = item.gambar || '';
     document.getElementById('fSatuan').value = item.satuan;
     document.getElementById('fIsi').value = item.isi;
-    document.getElementById('fStok').value = item.stok ?? '';
+    document.getElementById('fStok').value = getStockInputValue(item);
     document.getElementById('fStokMin').value = item.stokMin;
     document.getElementById('fModal').value = item.modal;
     document.getElementById('fHargaMentah').value = item.hargaMentah;
@@ -211,10 +275,30 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
   const gambar = document.getElementById('fGambar').value.trim();
   const stockRaw = document.getElementById('fStok').value.trim();
 
-  if (stockRaw === '' || !Number.isFinite(Number(stockRaw)) || Number(stockRaw) < 0) {
-    showToast('Masukkan stok fisik aktual yang sudah diverifikasi.');
+  const stockInputValue = Number(stockRaw);
+  const isiValue = Number(document.getElementById('fIsi').value || 1);
+
+  if (
+    stockRaw === '' ||
+    !Number.isFinite(stockInputValue) ||
+    stockInputValue < 0 ||
+    (kategori === 'Rokok' &&
+      (!Number.isInteger(stockInputValue) ||
+       !Number.isInteger(isiValue) ||
+       isiValue < 1))
+  ) {
+    showToast(
+      kategori === 'Rokok'
+        ? 'Masukkan stok rokok dalam jumlah batang bulat.'
+        : 'Masukkan stok fisik aktual yang sudah diverifikasi.'
+    );
     return;
   }
+
+  // Konversi jumlah batang menjadi ekuivalen bungkus.
+  const storedStock = kategori === 'Rokok'
+    ? stockInputValue / isiValue
+    : stockInputValue;
 
   if (gambar && !isValidMenuImagePath(gambar)) {
     showToast('Gunakan path lokal images/menu/nama-gambar.jpg atau URL gambar HTTPS yang valid.');
@@ -226,8 +310,8 @@ document.getElementById('menuForm').addEventListener('submit', function (e) {
     kategori,
     gambar,
     satuan: document.getElementById('fSatuan').value.trim(),
-    isi: Number(document.getElementById('fIsi').value || 1),
-    stok: Number(stockRaw),
+    isi: isiValue,
+    stok: Number(storedStock.toFixed(6)),
     stokMin: Number(document.getElementById('fStokMin').value || 0),
     modal: Number(document.getElementById('fModal').value || 0),
     modalEceran: 0,
