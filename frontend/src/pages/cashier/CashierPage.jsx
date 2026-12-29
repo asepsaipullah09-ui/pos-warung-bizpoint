@@ -17,6 +17,8 @@ import {
   logoutUser,
 } from '../../services/authService';
 
+import VariantModal from '../../features/sales/VariantModal';
+
 import '../../styles/legacy/global.css';
 import '../../styles/legacy/kasir.css';
 
@@ -44,6 +46,9 @@ export default function CashierPage() {
   const [tables, setTables] = useState([]);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [keyword, setKeyword] = useState('');
+  const [cart, setCart] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [toast, setToast] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -99,6 +104,170 @@ export default function CashierPage() {
 
     return matchesCategory && matchesSearch;
   });
+
+  const totalQty = cart.reduce(
+    (sum, item) => sum + item.qty,
+    0
+  );
+
+  const totalPrice = cart.reduce(
+    (sum, item) => sum + item.qty * item.harga,
+    0
+  );
+
+  function showToast(message) {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 2600);
+  }
+
+  function addToCart(entry) {
+    const menuItem = menu.find(
+      (item) => item.id === entry.itemId
+    );
+
+    if (
+      !menuItem ||
+      menuItem.stok == null ||
+      menuItem.stok === '' ||
+      !Number.isFinite(Number(menuItem.stok))
+    ) {
+      showToast(`Stok ${entry.nama} belum diverifikasi oleh Owner!`);
+      return false;
+    }
+
+    const currentUsedStock = cart
+      .filter((item) => item.itemId === entry.itemId)
+      .reduce(
+        (sum, item) => sum + item.qty * item.pengurangStok,
+        0
+      );
+
+    if (
+      currentUsedStock + entry.pengurangStok >
+      Number(menuItem.stok)
+    ) {
+      showToast(`Stok ${entry.nama} tidak mencukupi!`);
+      return false;
+    }
+
+    const existingIndex = cart.findIndex(
+      (item) =>
+        item.itemId === entry.itemId &&
+        item.varian === entry.varian &&
+        item.catatan === entry.catatan &&
+        item.harga === entry.harga &&
+        item.pengurangStok === entry.pengurangStok
+    );
+
+    if (existingIndex >= 0) {
+      setCart((current) =>
+        current.map((item, index) =>
+          index === existingIndex
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        )
+      );
+    } else {
+      setCart((current) => [
+        ...current,
+        { ...entry, qty: 1 },
+      ]);
+    }
+
+    showToast(`+ ${entry.nama} (${entry.varian})`);
+    return true;
+  }
+
+  function handleSelectMenu(item) {
+    const stockUnknown =
+      item.stok == null ||
+      item.stok === '' ||
+      !Number.isFinite(Number(item.stok));
+
+    if (item.status !== 'Aktif' || stockUnknown || Number(item.stok) <= 0) {
+      showToast(
+        stockUnknown
+          ? `Stok ${item.nama} belum diverifikasi!`
+          : `${item.nama} tidak tersedia.`
+      );
+      return;
+    }
+
+    const hasVariants =
+      item.bisaMasak ||
+      (item.kategori === 'Rokok' && Number(item.hargaEceran) > 0);
+
+    if (hasVariants) {
+      setSelectedItem(item);
+      return;
+    }
+
+    addToCart({
+      itemId: item.id,
+      nama: item.nama,
+      kategori: item.kategori,
+      varian: item.satuan,
+      harga: Number(item.hargaMentah || 0),
+      perluMasak: false,
+      pengurangStok: 1,
+      catatan: '',
+    });
+  }
+
+  function handleVariantConfirm(entry) {
+    if (addToCart(entry)) {
+      setSelectedItem(null);
+    }
+  }
+
+  function changeCartQty(index, delta) {
+    const itemInCart = cart[index];
+    if (!itemInCart) return;
+
+    if (delta > 0) {
+      const menuItem = menu.find(
+        (item) => item.id === itemInCart.itemId
+      );
+
+      if (
+        !menuItem ||
+        menuItem.stok == null ||
+        !Number.isFinite(Number(menuItem.stok))
+      ) {
+        showToast(`Stok ${itemInCart.nama} belum diverifikasi!`);
+        return;
+      }
+
+      const currentUsedStock = cart
+        .filter((item) => item.itemId === itemInCart.itemId)
+        .reduce(
+          (sum, item) => sum + item.qty * item.pengurangStok,
+          0
+        );
+
+      if (
+        currentUsedStock + itemInCart.pengurangStok >
+        Number(menuItem.stok)
+      ) {
+        showToast(`Stok ${itemInCart.nama} maksimal tercapai!`);
+        return;
+      }
+    }
+
+    setCart((current) =>
+      current
+        .map((item, currentIndex) =>
+          currentIndex === index
+            ? { ...item, qty: item.qty + delta }
+            : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  }
+
+  function clearCart() {
+    setCart([]);
+  }
 
   function handleLogout() {
     logoutUser();
@@ -299,13 +468,25 @@ export default function CashierPage() {
                     return (
                       <div
                         key={item.id}
-                        className={`menu-card catalog-card-static ${
+                        className={`menu-card ${
                           unavailable ? 'disabled' : ''
                         }`}
-                        style={{
-                          cursor: unavailable ? 'not-allowed' : 'default',
-                        }}
+                        role="button"
+                        tabIndex={unavailable ? -1 : 0}
                         aria-disabled={unavailable}
+                        onClick={() => handleSelectMenu(item)}
+                        onKeyDown={(event) => {
+                          if (
+                            !unavailable &&
+                            (event.key === 'Enter' || event.key === ' ')
+                          ) {
+                            event.preventDefault();
+                            handleSelectMenu(item);
+                          }
+                        }}
+                        style={{
+                          cursor: unavailable ? 'not-allowed' : 'pointer',
+                        }}
                       >
                         <div className="menu-image">
                           <img
@@ -367,26 +548,105 @@ export default function CashierPage() {
             <aside className="cart-panel">
               <div className="cart-header">
                 <h3>Pesanan Aktif</h3>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ padding: '0.25rem 0.6rem', fontSize: '0.78rem' }}
+                  onClick={clearCart}
+                  disabled={cart.length === 0}
+                >
+                  Kosongkan
+                </button>
               </div>
 
-              <div className="cart-empty">
-                Belum ada item dipilih.
-                <br />
-                Keranjang transaksi akan diaktifkan pada tahap
-                berikutnya.
+              <div className="cart-items">
+                {cart.length === 0 ? (
+                  <div className="cart-empty">
+                    Belum ada item dipilih.
+                    <br />
+                    Klik produk di sebelah kiri untuk menambahkan.
+                  </div>
+                ) : (
+                  cart.map((item, index) => (
+                    <div className="cart-item" key={`${item.itemId}-${index}`}>
+                      <div className="cart-item-info">
+                        <strong>{item.nama}</strong>
+                        <span className="cart-item-variant">
+                          {item.varian}
+                        </span>
+
+                        {item.catatan && (
+                          <div className="cart-item-note">
+                            Catatan: "{item.catatan}"
+                          </div>
+                        )}
+
+                        <div
+                          style={{
+                            fontSize: '0.82rem',
+                            color: 'var(--primary)',
+                            fontWeight: 700,
+                            marginTop: '0.25rem',
+                          }}
+                        >
+                          {formatRupiah(item.harga * item.qty)}
+                        </div>
+                      </div>
+
+                      <div className="cart-qty-ctrl">
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          onClick={() => changeCartQty(index, -1)}
+                          aria-label={`Kurangi ${item.nama}`}
+                        >
+                          -
+                        </button>
+
+                        <span
+                          style={{
+                            fontWeight: 700,
+                            minWidth: '20px',
+                            textAlign: 'center',
+                          }}
+                        >
+                          {item.qty}
+                        </span>
+
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          onClick={() => changeCartQty(index, 1)}
+                          aria-label={`Tambah ${item.nama}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
 
               <div className="cart-summary">
                 <div className="summary-row">
                   <span>Total Item</span>
-                  <strong>0 item</strong>
+                  <strong>{totalQty} item</strong>
                 </div>
 
                 <div className="summary-row total">
                   <span>Total Tagihan</span>
-                  <strong>{formatRupiah(0)}</strong>
+                  <strong>{formatRupiah(totalPrice)}</strong>
                 </div>
               </div>
+
+              <p
+                style={{
+                  color: 'var(--text-muted)',
+                  fontSize: '0.82rem',
+                }}
+              >
+                Pengaturan pembayaran dan checkout akan diaktifkan pada tahap berikutnya.
+              </p>
             </aside>
           </div>
         </section>
@@ -551,6 +811,23 @@ export default function CashierPage() {
           </main>
         </section>
       )}
+
+      {selectedItem && (
+        <VariantModal
+          key={selectedItem.id}
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+          onConfirm={handleVariantConfirm}
+        />
+      )}
+
+      <div
+        className={`toast ${toast ? 'show' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {toast}
+      </div>
     </>
   );
 }
