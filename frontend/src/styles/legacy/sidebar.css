@@ -389,3 +389,21 @@
     border-color: #921b14;
   }
 }
+
+/* Integrasi ResponsiveSidebar React */
+@media (max-width: 767px) {
+  .public-header > .public-nav,
+  .topbar > .kasir-nav-tabs,
+  .topbar > .topbar-right {
+    display: none !important;
+  }
+
+  .mobile-sidebar-navigation {
+    width: 100%;
+  }
+
+  .mobile-sidebar-actions {
+    width: 100%;
+    margin-top: auto;
+  }
+}

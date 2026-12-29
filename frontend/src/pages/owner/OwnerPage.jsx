@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import ResponsiveSidebar from '../../components/layout/ResponsiveSidebar';
 
 import {
   appReady,
@@ -469,44 +470,52 @@ export default function OwnerPage() {
 
   return (
     <>
-      <header className="topbar">
-        <div className="topbar-brand">
-          <img
-            src="/images/branding/logo-hijau.png"
-            alt="Logo WARMINDO"
-            className="topbar-brand-logo"
-          />
-          <div>
-            <h1>WARMINDO Tri Sekawan</h1>
-            <span className="subtitle">
-              Manajemen Stok, Harga & Laporan Keuangan
-            </span>
+      <ResponsiveSidebar
+        brand={
+          <div className="topbar-brand">
+            <img
+              src="/images/branding/logo-hijau.png"
+              alt="Logo WARMINDO"
+              className="topbar-brand-logo"
+            />
+            <div>
+              <h1>WARMINDO Tri Sekawan</h1>
+              <span className="subtitle">
+                Manajemen Stok, Harga & Laporan Keuangan
+              </span>
+            </div>
           </div>
-        </div>
-
-        <nav className="kasir-nav-tabs" aria-label="Menu Owner">
-          <button
-            type="button"
-            className={`tab-btn ${activeTab === 'inventory' ? 'active' : ''}`}
-            onClick={() => setActiveTab('inventory')}
-          >
-            Kelola Menu & Stok
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${activeTab === 'report' ? 'active' : ''}`}
-            onClick={() => setActiveTab('report')}
-          >
-            Laporan Penjualan
-          </button>
-        </nav>
-
-        <div className="topbar-right">
-          <button className="btn btn-logout" onClick={handleLogout}>
-            Keluar
-          </button>
-        </div>
-      </header>
+        }
+        navigation={
+          <nav className="kasir-nav-tabs" aria-label="Menu Owner">
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === 'inventory' ? 'active' : ''}`}
+              onClick={() => setActiveTab('inventory')}
+            >
+              Kelola Menu & Stok
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === 'report' ? 'active' : ''}`}
+              onClick={() => setActiveTab('report')}
+            >
+              Laporan Penjualan
+            </button>
+          </nav>
+        }
+        actions={
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="btn btn-logout"
+              onClick={handleLogout}
+            >
+              Keluar
+            </button>
+          </div>
+        }
+      />
 
       <main className="owner-container">
         <section className="kpi-grid">

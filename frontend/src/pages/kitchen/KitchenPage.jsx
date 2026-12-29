@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import ResponsiveSidebar from '../../components/layout/ResponsiveSidebar';
 
 import {
   appReady,
@@ -207,32 +208,34 @@ export default function KitchenPage() {
 
   return (
     <>
-      <header className="topbar">
-        <div className="topbar-brand">
-          <img
-            src="/images/branding/logo-putih.png"
-            alt="Logo WARMINDO Tri Sekawan"
-            className="topbar-brand-logo"
-          />
-
-          <div>
-            <h1>Kitchen Display System (KDS)</h1>
-            <span className="subtitle">
-              Antrean Masak Mie Instan & Seduh Minuman
-            </span>
+      <ResponsiveSidebar
+        brand={
+          <div className="topbar-brand">
+            <img
+              src="/images/branding/logo-putih.png"
+              alt="Logo WARMINDO Tri Sekawan"
+              className="topbar-brand-logo"
+            />
+            <div>
+              <h1>Kitchen Display System (KDS)</h1>
+              <span className="subtitle">
+                Antrean Masak Mie Instan & Seduh Minuman
+              </span>
+            </div>
           </div>
-        </div>
-
-        <div className="topbar-right">
-          <button
-            type="button"
-            className="btn btn-logout"
-            onClick={handleLogout}
-          >
-            Keluar
-          </button>
-        </div>
-      </header>
+        }
+        actions={
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="btn btn-logout"
+              onClick={handleLogout}
+            >
+              Keluar
+            </button>
+          </div>
+        }
+      />
 
       <main className="kds-container">
         {/* Statistik antrean */}

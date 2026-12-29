@@ -119,6 +119,7 @@ export default function ResponsiveSidebar({
 
         {navigation && (
           <div
+            className="mobile-sidebar-navigation"
             onClick={() => closeSidebar()}
           >
             {navigation}
@@ -127,6 +128,7 @@ export default function ResponsiveSidebar({
 
         {actions && (
           <div
+            className="mobile-sidebar-actions"
             onClick={() => closeSidebar()}
           >
             {actions}

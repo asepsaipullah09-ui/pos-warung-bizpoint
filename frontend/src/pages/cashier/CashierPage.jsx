@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import ResponsiveSidebar from '../../components/layout/ResponsiveSidebar';
 
 import {
   appReady,
@@ -520,48 +521,49 @@ export default function CashierPage() {
 
   return (
     <>
-      <header className="topbar">
-        <div className="topbar-brand">
-          <img
-            src="/images/branding/logo-putih.png"
-            alt="Logo WARMINDO Tri Sekawan"
-            className="topbar-brand-logo"
-          />
-
-          <div>
-            <h1>WARMINDO Tri Sekawan</h1>
-            <span className="subtitle">
-              Sistem Kasir & Antrean Foodcourt
-            </span>
+      <ResponsiveSidebar
+        brand={
+          <div className="topbar-brand">
+            <img
+              src="/images/branding/logo-putih.png"
+              alt="Logo WARMINDO Tri Sekawan"
+              className="topbar-brand-logo"
+            />
+            <div>
+              <h1>WARMINDO Tri Sekawan</h1>
+              <span className="subtitle">
+                Sistem Kasir & Antrean Foodcourt
+              </span>
+            </div>
           </div>
-        </div>
-
-        <nav className="kasir-nav-tabs" aria-label="Menu Kasir">
-          {TABS.map((tab) => (
+        }
+        navigation={
+          <nav className="kasir-nav-tabs" aria-label="Menu Kasir">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                onClick={() => switchTab(tab.id)}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        }
+        actions={
+          <div className="topbar-right">
             <button
-              key={tab.id}
               type="button"
-              className={`tab-btn ${
-                activeTab === tab.id ? 'active' : ''
-              }`}
-              onClick={() => switchTab(tab.id)}
-              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className="btn btn-logout"
+              onClick={handleLogout}
             >
-              {tab.label}
+              Keluar
             </button>
-          ))}
-        </nav>
-
-        <div className="topbar-right">
-          <button
-            type="button"
-            className="btn btn-logout"
-            onClick={handleLogout}
-          >
-            Keluar
-          </button>
-        </div>
-      </header>
+          </div>
+        }
+      />
 
       {/* TAB 1: TRANSAKSI POS */}
       {activeTab === 'pos' && (
