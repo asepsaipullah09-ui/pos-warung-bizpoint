@@ -1,0 +1,391 @@
+/* ==========================================================
+   MOBILE SIDEBAR — WARMINDO TRI SEKAWAN
+   Hanya aktif pada layar maksimal 767px.
+   ========================================================== */
+
+.mobile-sidebar,
+.mobile-sidebar-overlay,
+.mobile-sidebar-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  body.mobile-sidebar-open {
+    overflow: hidden;
+  }
+
+  /* Header halaman publik */
+  .public-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+  }
+
+  .public-brand {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Header dashboard */
+  .topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .topbar-brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-brand h1 {
+    font-size: clamp(0.9rem, 4vw, 1.05rem);
+  }
+
+  .topbar-brand span.subtitle {
+    font-size: 0.68rem;
+  }
+
+  /* Tombol hamburger yang berdiri sendiri */
+  .mobile-sidebar-toggle {
+    display: inline-flex;
+    flex: 0 0 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    margin-left: 0.5rem;
+    padding: 0;
+    border: 1px solid rgba(36, 91, 56, 0.16);
+    border-radius: 11px;
+    background: #f1f6f0;
+    color: #245b38;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .topbar .mobile-sidebar-toggle {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  .mobile-sidebar-toggle:hover {
+    background: #e3eee2;
+    box-shadow: 0 4px 12px rgba(23, 70, 47, 0.12);
+  }
+
+  .topbar .mobile-sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .mobile-sidebar-toggle:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-sidebar-toggle:focus-visible {
+    outline: 3px solid rgba(72, 170, 165, 0.55);
+    outline-offset: 3px;
+  }
+
+  .mobile-sidebar-toggle-line {
+    display: block;
+    width: 19px;
+    height: 2px;
+    border-radius: 99px;
+    background: currentColor;
+    transform-origin: center;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.18s ease,
+      width 0.2s ease;
+  }
+
+  .mobile-sidebar-toggle.is-active .mobile-sidebar-toggle-line:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-sidebar-toggle.is-active .mobile-sidebar-toggle-line:nth-child(2) {
+    width: 0;
+    opacity: 0;
+  }
+
+  .mobile-sidebar-toggle.is-active .mobile-sidebar-toggle-line:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Latar belakang gelap */
+  .mobile-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(10, 25, 16, 0.52);
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .mobile-sidebar-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Panel sidebar */
+  .mobile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1001;
+    width: min(86vw, 340px);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1.1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    color: #21352b;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.14);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.34s ease;
+  }
+
+  .mobile-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e6ebe4;
+  }
+
+  .mobile-sidebar-header strong {
+    color: #17462f;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .mobile-sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: #f0f4ef;
+    color: #17462f;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .mobile-sidebar-close:hover {
+    background: #e3eee2;
+    transform: rotate(90deg);
+  }
+
+  /* Animasi item menu */
+  .mobile-sidebar .public-nav > *,
+  .mobile-sidebar .kasir-nav-tabs > *,
+  .mobile-sidebar .topbar-right > * {
+    opacity: 0;
+    transform: translateX(-12px);
+    transition:
+      opacity 0.24s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-sidebar.is-open .public-nav > *,
+  .mobile-sidebar.is-open .kasir-nav-tabs > *,
+  .mobile-sidebar.is-open .topbar-right > * {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(1),
+  .mobile-sidebar.is-open .kasir-nav-tabs > :nth-child(1) {
+    transition-delay: 0.04s;
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(2),
+  .mobile-sidebar.is-open .kasir-nav-tabs > :nth-child(2) {
+    transition-delay: 0.08s;
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(3),
+  .mobile-sidebar.is-open .kasir-nav-tabs > :nth-child(3) {
+    transition-delay: 0.12s;
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(4),
+  .mobile-sidebar.is-open .kasir-nav-tabs > :nth-child(4) {
+    transition-delay: 0.16s;
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(5) {
+    transition-delay: 0.2s;
+  }
+
+  .mobile-sidebar.is-open .public-nav > :nth-child(6) {
+    transition-delay: 0.24s;
+  }
+
+  /* Navigasi halaman publik */
+  .mobile-sidebar .public-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.3rem;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .mobile-sidebar .public-nav a:not(.btn) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border-radius: 9px;
+    background: transparent;
+    background-image: none;
+    color: #526357;
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      padding-left 0.2s ease;
+  }
+
+  .mobile-sidebar .public-nav a:not(.btn):hover,
+  .mobile-sidebar .public-nav a.active:not(.btn) {
+    padding-left: 1.1rem;
+    background: #edf4ed;
+    color: #17462f;
+  }
+
+  .mobile-sidebar .public-nav .nav-login {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.8rem 1rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Tab asli Kasir dan Owner */
+  .mobile-sidebar .kasir-nav-tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+  }
+
+  .mobile-sidebar .tab-btn {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 9px;
+    background: #f1f5f0;
+    color: #34483a;
+    text-align: left;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      padding-left 0.2s ease;
+  }
+
+  .mobile-sidebar .tab-btn:hover {
+    padding-left: 1.2rem;
+  }
+
+  .mobile-sidebar .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  /* Tombol keluar */
+  .mobile-sidebar .topbar-right {
+    display: flex;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #e6ebe4;
+  }
+
+  .mobile-sidebar .topbar-right .btn {
+    width: 100%;
+  }
+}
+
+/* Hormati pengaturan pengurangan animasi perangkat. */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sidebar,
+  .mobile-sidebar-overlay,
+  .mobile-sidebar-toggle,
+  .mobile-sidebar-toggle-line,
+  .mobile-sidebar-close,
+  .mobile-sidebar .public-nav > *,
+  .mobile-sidebar .kasir-nav-tabs > *,
+  .mobile-sidebar .topbar-right > *,
+  .mobile-sidebar .public-nav a,
+  .mobile-sidebar .tab-btn {
+    transition: none !important;
+  }
+}
+
+/* Perbaikan visibilitas tombol Keluar di mobile sidebar */
+@media (max-width: 767px) {
+  .mobile-sidebar .topbar-right .btn-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    background: #b42318;
+    color: #ffffff;
+    border: 1px solid #b42318;
+  }
+
+  .mobile-sidebar .topbar-right .btn-logout:hover {
+    background: #921b14;
+    border-color: #921b14;
+  }
+}
