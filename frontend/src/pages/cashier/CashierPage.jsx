@@ -446,6 +446,45 @@ export default function CashierPage() {
     }
   }
 
+  function freeTable(id) {
+    const latestTables = getTables();
+    const target = latestTables.find(
+      (table) => Number(table.id) === Number(id)
+    );
+
+    if (!target || target.status !== 'Terisi') {
+      showToast('Meja tidak ditemukan atau sudah kosong.');
+      return;
+    }
+
+    const updatedTables = latestTables.map((table) =>
+      Number(table.id) === Number(id)
+        ? { ...table, status: 'Kosong', orderId: null }
+        : table
+    );
+
+    saveTables(updatedTables);
+    setTables(updatedTables);
+
+    setTableId((current) => {
+      const currentAvailable = updatedTables.find(
+        (table) =>
+          String(table.id) === String(current) &&
+          table.status === 'Kosong'
+      );
+
+      if (currentAvailable) return current;
+
+      const nextAvailable = updatedTables.find(
+        (table) => table.status === 'Kosong'
+      );
+
+      return nextAvailable ? String(nextAvailable.id) : '';
+    });
+
+    showToast(`${target.nama} sekarang kosong.`);
+  }
+
   function handleLogout() {
     logoutUser();
     navigate('/login', { replace: true });
@@ -1028,6 +1067,20 @@ export default function CashierPage() {
                         ? `Pesanan aktif: ${table.orderId}`
                         : 'Siap ditempati pelanggan'}
                     </p>
+
+                    {occupied && (
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        style={{
+                          width: '100%',
+                          fontSize: '0.82rem',
+                        }}
+                        onClick={() => freeTable(table.id)}
+                      >
+                        Tandai Kosong
+                      </button>
+                    )}
                   </div>
                 );
               })}
