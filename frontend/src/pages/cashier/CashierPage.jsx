@@ -1,10 +1,556 @@
-import DashboardPlaceholder from '../../components/layout/DashboardPlaceholder';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+
+import {
+  appReady,
+  getMenu,
+  getOrders,
+  getTables,
+  getMenuImageUrl,
+  getMenuFallbackImagePath,
+  formatRupiah,
+} from '../../services/storageService';
+
+import {
+  getCurrentSession,
+  getDashboardPath,
+  logoutUser,
+} from '../../services/authService';
+
+import '../../styles/legacy/global.css';
+import '../../styles/legacy/kasir.css';
+
+const TABS = [
+  { id: 'pos', label: 'Transaksi POS' },
+  { id: 'tables', label: 'Denah Meja (12)' },
+  { id: 'history', label: 'Riwayat Transaksi' },
+];
+
+const CATEGORIES = [
+  'Semua',
+  'Mie Instan',
+  'Minuman & Kopi',
+  'Rokok',
+  'Kelontongan',
+  'Obat',
+];
 
 export default function CashierPage() {
+  const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState('pos');
+  const [menu, setMenu] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [tables, setTables] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('Semua');
+  const [keyword, setKeyword] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const session = getCurrentSession();
+
+    if (!session) {
+      navigate('/login', { replace: true });
+      return undefined;
+    }
+
+    if (session.role !== 'kasir') {
+      navigate(getDashboardPath(session.role) || '/login', {
+        replace: true,
+      });
+      return undefined;
+    }
+
+    appReady
+      .then(() => {
+        if (cancelled) return;
+
+        setMenu(getMenu());
+        setOrders(getOrders());
+        setTables(getTables());
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+
+        setError(err.message || 'Gagal memuat data Kasir.');
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  const filteredMenu = menu.filter((item) => {
+    const search = keyword.trim().toLowerCase();
+    const name = String(item.nama || '').toLowerCase();
+    const id = String(item.id || '').toLowerCase();
+
+    const matchesCategory =
+      activeCategory === 'Semua' ||
+      item.kategori === activeCategory;
+
+    const matchesSearch =
+      name.includes(search) || id.includes(search);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  function handleLogout() {
+    logoutUser();
+    navigate('/login', { replace: true });
+  }
+
+  function switchTab(tabId) {
+    setActiveTab(tabId);
+
+    if (tabId === 'tables') {
+      setTables(getTables());
+    }
+
+    if (tabId === 'history') {
+      setOrders(getOrders());
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="page-container">
+        Memuat Dashboard Kasir...
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="page-container" role="alert">
+        {error}
+      </main>
+    );
+  }
+
   return (
-    <DashboardPlaceholder
-      role="Kasir"
-      description="Transaksi POS, pembayaran, meja, dan riwayat penjualan."
-    />
+    <>
+      <header className="topbar">
+        <div className="topbar-brand">
+          <img
+            src="/images/branding/logo-putih.png"
+            alt="Logo WARMINDO Tri Sekawan"
+            className="topbar-brand-logo"
+          />
+
+          <div>
+            <h1>WARMINDO Tri Sekawan</h1>
+            <span className="subtitle">
+              Sistem Kasir & Antrean Foodcourt
+            </span>
+          </div>
+        </div>
+
+        <nav className="kasir-nav-tabs" aria-label="Menu Kasir">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`tab-btn ${
+                activeTab === tab.id ? 'active' : ''
+              }`}
+              onClick={() => switchTab(tab.id)}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="topbar-right">
+          <button
+            type="button"
+            className="btn btn-logout"
+            onClick={handleLogout}
+          >
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      {/* TAB 1: TRANSAKSI POS */}
+      {activeTab === 'pos' && (
+        <section id="posTab" className="tab-section active">
+          <div className="pos-container">
+            <div className="catalog-panel">
+              <div className="catalog-toolbar">
+                <div className="category-pills">
+                  {CATEGORIES.map((category) => (
+                    <button
+                      key={category}
+                      type="button"
+                      className={`cat-pill ${
+                        activeCategory === category ? 'active' : ''
+                      }`}
+                      onClick={() => setActiveCategory(category)}
+                    >
+                      {category}
+                    </button>
+                  ))}
+                </div>
+
+                <input
+                  type="search"
+                  className="form-control search-box"
+                  placeholder="Cari nama barang atau kode..."
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  aria-label="Cari produk"
+                />
+              </div>
+
+              <p style={{ marginBottom: '0.85rem', color: 'var(--text-muted)' }}>
+                Menampilkan {filteredMenu.length} dari {menu.length} produk
+              </p>
+
+              <div className="menu-grid">
+                {filteredMenu.length === 0 ? (
+                  <p
+                    style={{
+                      gridColumn: '1 / -1',
+                      textAlign: 'center',
+                      color: 'var(--text-muted)',
+                      padding: '2rem',
+                    }}
+                  >
+                    Barang tidak ditemukan.
+                  </p>
+                ) : (
+                  filteredMenu.map((item) => {
+                    const stockUnknown =
+                      item.stok == null ||
+                      item.stok === '' ||
+                      !Number.isFinite(Number(item.stok));
+
+                    const stockValue = stockUnknown
+                      ? null
+                      : Number(item.stok);
+
+                    const unavailable =
+                      item.status !== 'Aktif' ||
+                      stockUnknown ||
+                      stockValue <= 0;
+
+                    const stockDisplay = stockUnknown
+                      ? 'Belum diverifikasi'
+                      : item.kategori === 'Rokok'
+                        ? `${Number(
+                            (
+                              stockValue *
+                              Math.max(1, Number(item.isi) || 1)
+                            ).toFixed(4)
+                          ).toLocaleString('id-ID', {
+                            maximumFractionDigits: 4,
+                          })} batang`
+                        : `${stockValue.toLocaleString('id-ID', {
+                            maximumFractionDigits: 1,
+                          })} ${item.satuan || 'unit'}`;
+
+                    const badgeClass =
+                      item.status !== 'Aktif'
+                        ? 'badge-danger'
+                        : stockUnknown
+                          ? 'badge-warning'
+                          : stockValue <= 0
+                            ? 'badge-danger'
+                            : stockValue <= Number(item.stokMin || 0)
+                              ? 'badge-warning'
+                              : 'badge-success';
+
+                    const badgeText =
+                      item.status !== 'Aktif'
+                        ? item.status
+                        : stockUnknown
+                          ? 'Stok belum diverifikasi'
+                          : stockValue <= 0
+                            ? 'Habis'
+                            : `Stok: ${stockDisplay}`;
+
+                    let subLabel = '';
+
+                    if (item.kategori === 'Mie Instan') {
+                      subLabel = `Masak: ${formatRupiah(item.hargaMasak)}`;
+
+                      if (Number(item.hargaTelur) > 0) {
+                        subLabel += ` | +Telur: ${formatRupiah(item.hargaTelur)}`;
+                      }
+                    } else if (
+                      item.kategori === 'Minuman & Kopi' &&
+                      item.bisaMasak
+                    ) {
+                      subLabel = `Seduh: ${formatRupiah(item.hargaMasak)}`;
+                    } else if (
+                      item.kategori === 'Rokok' &&
+                      Number(item.hargaEceran) > 0
+                    ) {
+                      subLabel = `Eceran: ${formatRupiah(item.hargaEceran)}/btg`;
+                    }
+
+                    return (
+                      <div
+                        key={item.id}
+                        className={`menu-card catalog-card-static ${
+                          unavailable ? 'disabled' : ''
+                        }`}
+                        style={{
+                          cursor: unavailable ? 'not-allowed' : 'default',
+                        }}
+                        aria-disabled={unavailable}
+                      >
+                        <div className="menu-image">
+                          <img
+                            src={getMenuImageUrl(item)}
+                            alt={`Foto ${item.nama}`}
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src =
+                                `/${getMenuFallbackImagePath(item)}`;
+                            }}
+                          />
+                        </div>
+
+                        <div className="menu-card-content">
+                          <span className="menu-cat-tag">
+                            {item.kategori}
+                          </span>
+
+                          <div className="menu-title">
+                            {item.nama}
+                          </div>
+
+                          <div className="menu-price-info">
+                            {formatRupiah(item.hargaMentah)}
+                            <small
+                              style={{
+                                fontWeight: 400,
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              {' '}
+                              ({item.kategori === 'Mie Instan' ||
+                              item.kategori === 'Minuman & Kopi'
+                                ? 'Mentah'
+                                : item.satuan})
+                            </small>
+                          </div>
+
+                          {subLabel && (
+                            <div className="menu-sub-price">
+                              {subLabel}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="menu-footer">
+                          <span className={`badge ${badgeClass}`}>
+                            {badgeText}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            <aside className="cart-panel">
+              <div className="cart-header">
+                <h3>Pesanan Aktif</h3>
+              </div>
+
+              <div className="cart-empty">
+                Belum ada item dipilih.
+                <br />
+                Keranjang transaksi akan diaktifkan pada tahap
+                berikutnya.
+              </div>
+
+              <div className="cart-summary">
+                <div className="summary-row">
+                  <span>Total Item</span>
+                  <strong>0 item</strong>
+                </div>
+
+                <div className="summary-row total">
+                  <span>Total Tagihan</span>
+                  <strong>{formatRupiah(0)}</strong>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 2: DENAH MEJA */}
+      {activeTab === 'tables' && (
+        <section id="tablesTab" className="tab-section active">
+          <main className="page-container">
+            <h2>Status Meja Foodcourt WARMINDO Tri Sekawan</h2>
+
+            <p
+              style={{
+                color: 'var(--text-muted)',
+                fontSize: '0.9rem',
+              }}
+            >
+              Kosongkan meja setelah pelanggan selesai makan/minum.
+            </p>
+
+            <div className="tables-grid">
+              {tables.map((table) => {
+                const occupied = table.status === 'Terisi';
+
+                return (
+                  <div
+                    className={`table-card ${
+                      occupied ? 'occupied' : 'empty'
+                    }`}
+                    key={table.id}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: '0.5rem',
+                      }}
+                    >
+                      <strong style={{ fontSize: '1.05rem' }}>
+                        {table.nama}
+                      </strong>
+
+                      <span
+                        className={`badge ${
+                          occupied ? 'badge-warning' : 'badge-success'
+                        }`}
+                      >
+                        {table.status}
+                      </span>
+                    </div>
+
+                    <p
+                      style={{
+                        fontSize: '0.84rem',
+                        color: 'var(--text-muted)',
+                        marginBottom: '0.5rem',
+                      }}
+                    >
+                      {occupied
+                        ? `Pesanan aktif: ${table.orderId}`
+                        : 'Siap ditempati pelanggan'}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </main>
+        </section>
+      )}
+
+      {/* TAB 3: RIWAYAT TRANSAKSI */}
+      {activeTab === 'history' && (
+        <section id="historyTab" className="tab-section active">
+          <main className="page-container">
+            <h2>Riwayat Transaksi</h2>
+
+            <p
+              style={{
+                color: 'var(--text-muted)',
+                fontSize: '0.9rem',
+              }}
+            >
+              Pantau transaksi, status pesanan Dapur, dan struk pelanggan.
+            </p>
+
+            <div className="data-table-wrap">
+              <table className="pos-table">
+                <thead>
+                  <tr>
+                    <th>No. Order</th>
+                    <th>Waktu</th>
+                    <th>Layanan</th>
+                    <th>Detail Item</th>
+                    <th>Total</th>
+                    <th>Status Dapur</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {orders.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="6"
+                        style={{
+                          textAlign: 'center',
+                          color: 'var(--text-muted)',
+                          padding: '1.5rem',
+                        }}
+                      >
+                        Belum ada transaksi hari ini.
+                      </td>
+                    </tr>
+                  ) : (
+                    orders.map((order) => {
+                      const badgeClass =
+                        order.statusDapur === 'Menunggu'
+                          ? 'badge-warning'
+                          : order.statusDapur === 'Dimasak'
+                            ? 'badge-info'
+                            : 'badge-success';
+
+                      const details = (order.items || [])
+                        .map(
+                          (item) =>
+                            `${item.qty}x ${item.nama} (${item.varian})`
+                        )
+                        .join(', ');
+
+                      return (
+                        <tr key={order.id}>
+                          <td>
+                            <strong>{order.id}</strong>
+                          </td>
+
+                          <td>
+                            {order.tanggal} {order.waktu}
+                          </td>
+
+                          <td>{order.meja}</td>
+
+                          <td>{details}</td>
+
+                          <td>
+                            <strong>
+                              {formatRupiah(order.total)}
+                            </strong>
+                          </td>
+
+                          <td>
+                            <span className={`badge ${badgeClass}`}>
+                              {order.statusDapur}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </main>
+        </section>
+      )}
+    </>
   );
 }
