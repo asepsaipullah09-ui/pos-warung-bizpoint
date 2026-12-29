@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import {
   appReady,
   getMenu,
+  saveMenu,
   getOrders,
   getMenuImageUrl,
   getMenuFallbackImagePath,
@@ -15,6 +16,8 @@ import {
   getDashboardPath,
   logoutUser,
 } from '../../services/authService';
+
+import MenuFormModal from '../../features/inventory/MenuFormModal';
 
 import '../../styles/legacy/global.css';
 import '../../styles/legacy/kasir.css';
@@ -67,6 +70,8 @@ export default function OwnerPage() {
   const [activeTab, setActiveTab] = useState('inventory');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,6 +180,78 @@ export default function OwnerPage() {
   function handleLogout() {
     logoutUser();
     navigate('/login', { replace: true });
+  }
+
+  function openAddForm() {
+    setEditingItem(null);
+    setFormOpen(true);
+  }
+
+  function openEditForm(item) {
+    setEditingItem(item);
+    setFormOpen(true);
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditingItem(null);
+  }
+
+  function handleSaveMenu(payload) {
+    try {
+      let updatedMenu;
+
+      if (editingItem) {
+        const itemExists = menu.some(
+          (entry) => entry.id === editingItem.id
+        );
+
+        if (!itemExists) {
+          window.alert('Barang yang akan diedit tidak ditemukan.');
+          closeForm();
+          return;
+        }
+
+        updatedMenu = menu.map((entry) =>
+          entry.id === editingItem.id
+            ? { ...entry, ...payload, id: editingItem.id }
+            : entry
+        );
+      } else {
+        const prefixByCategory = {
+          'Mie Instan': 'MMK',
+          'Minuman & Kopi': 'MMK',
+          Rokok: 'RKK',
+          Kelontongan: 'KLT',
+          Obat: 'OBT',
+        };
+
+        const prefix = prefixByCategory[payload.kategori] || 'BRG';
+        let sequence = menu.length + 1;
+        let id = `${prefix}${String(sequence).padStart(3, '0')}`;
+
+        while (menu.some((entry) => entry.id === id)) {
+          sequence += 1;
+          id = `${prefix}${String(sequence).padStart(3, '0')}`;
+        }
+
+        updatedMenu = [...menu, { ...payload, id }];
+      }
+
+      saveMenu(updatedMenu);
+      setMenu(updatedMenu);
+      closeForm();
+
+      window.alert(
+        editingItem
+          ? 'Data barang berhasil diperbarui.'
+          : 'Barang baru berhasil ditambahkan.'
+      );
+    } catch (saveError) {
+      window.alert(
+        saveError.message || 'Gagal menyimpan data barang.'
+      );
+    }
   }
 
   if (loading) {
@@ -292,7 +369,23 @@ export default function OwnerPage() {
                 />
               </div>
 
-              <p>{filteredMenu.length} dari {menu.length} produk</p>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <p>{filteredMenu.length} dari {menu.length} produk</p>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={openAddForm}
+                >
+                  + Tambah Barang Baru
+                </button>
+              </div>
             </div>
 
             <div className="table-scroll">
@@ -307,13 +400,14 @@ export default function OwnerPage() {
                     <th>Modal</th>
                     <th>Harga Jual</th>
                     <th>Status</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {filteredMenu.length === 0 ? (
                     <tr>
-                      <td colSpan="8" style={{ textAlign: 'center' }}>
+                      <td colSpan="9" style={{ textAlign: 'center' }}>
                         Data barang tidak ditemukan.
                       </td>
                     </tr>
@@ -384,6 +478,15 @@ export default function OwnerPage() {
                                     ? 'Menipis'
                                     : 'Aktif'}
                             </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-outline"
+                              onClick={() => openEditForm(item)}
+                            >
+                              Edit
+                            </button>
                           </td>
                         </tr>
                       );
@@ -478,6 +581,15 @@ export default function OwnerPage() {
           </section>
         )}
       </main>
+
+      {formOpen && (
+        <MenuFormModal
+          key={editingItem?.id ?? 'new'}
+          item={editingItem}
+          onClose={closeForm}
+          onSave={handleSaveMenu}
+        />
+      )}
     </>
   );
 }
