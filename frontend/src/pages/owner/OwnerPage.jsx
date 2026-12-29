@@ -261,6 +261,75 @@ export default function OwnerPage() {
     }
   }
 
+  function handleExportCsv() {
+    if (orders.length === 0) {
+      window.alert('Belum ada transaksi yang dapat diekspor.');
+      return;
+    }
+
+    const headers = [
+      'No. Order',
+      'Tanggal',
+      'Waktu',
+      'Layanan / Meja',
+      'Item Terjual',
+      'Metode Pembayaran',
+      'Total (IDR)',
+      'Status Dapur',
+    ];
+
+    function csvCell(value) {
+      let text = String(value ?? '');
+
+      // Mencegah isi CSV ditafsirkan sebagai formula spreadsheet.
+      if (/^[\\s]*[=+@\\-]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    const rows = orders.map((order) => [
+      order.id,
+      order.tanggal,
+      order.waktu,
+      order.meja,
+      (order.items || [])
+        .map((item) =>
+          `${item.qty}x ${item.nama} (${item.varian || '-'})`
+        )
+        .join(', '),
+      order.metodeBayar,
+      Number(order.total || 0),
+      order.statusDapur,
+    ]);
+
+    const csvContent = [
+      headers,
+      ...rows,
+    ]
+      .map((row) => row.map(csvCell).join(','))
+      .join('\\r\\n');
+
+    const blob = new Blob(
+      ['\\uFEFF' + csvContent],
+      { type: 'text/csv;charset=utf-8;' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const today = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `Laporan_WARMINDO_Tri_Sekawan_${today}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
   function handleResetData() {
     const confirmed = window.confirm(
       'PERINGATAN: Reset Data Awal akan menghapus seluruh transaksi, perubahan stok, data produk, bahan baku, dan status meja saat ini.\\n\\nSemua data akan dikembalikan ke kondisi awal. Tindakan ini tidak dapat dibatalkan.\\n\\nApakah kamu yakin ingin melanjutkan?'
@@ -684,6 +753,15 @@ export default function OwnerPage() {
 
               <div className="report-export-actions">
                 <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleExportCsv}
+                >
+                  Export CSV
+                </button>
+
+                <button
+                  type="button"
                   className="btn btn-outline"
                   onClick={() => window.print()}
                 >
