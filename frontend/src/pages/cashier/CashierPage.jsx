@@ -4,8 +4,12 @@ import { useNavigate } from 'react-router';
 import {
   appReady,
   getMenu,
+  saveMenu,
   getOrders,
+  saveOrders,
   getTables,
+  saveTables,
+  generateOrderId,
   getMenuImageUrl,
   getMenuFallbackImagePath,
   formatRupiah,
@@ -18,6 +22,7 @@ import {
 } from '../../services/authService';
 
 import VariantModal from '../../features/sales/VariantModal';
+import ReceiptModal from '../../features/sales/ReceiptModal';
 
 import '../../styles/legacy/global.css';
 import '../../styles/legacy/kasir.css';
@@ -48,6 +53,11 @@ export default function CashierPage() {
   const [keyword, setKeyword] = useState('');
   const [cart, setCart] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [serviceType, setServiceType] = useState('Dine-in');
+  const [tableId, setTableId] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('Tunai');
+  const [cashReceived, setCashReceived] = useState('');
+  const [receiptOrder, setReceiptOrder] = useState(null);
   const [toast, setToast] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -75,7 +85,12 @@ export default function CashierPage() {
 
         setMenu(getMenu());
         setOrders(getOrders());
-        setTables(getTables());
+        const loadedTables = getTables();
+        setTables(loadedTables);
+        const firstAvailable = loadedTables.find(
+          (table) => table.status === 'Kosong'
+        );
+        setTableId(firstAvailable ? String(firstAvailable.id) : '');
         setLoading(false);
       })
       .catch((err) => {
@@ -267,6 +282,158 @@ export default function CashierPage() {
 
   function clearCart() {
     setCart([]);
+    setCashReceived('');
+  }
+
+  function handleCheckout() {
+    if (cart.length === 0) return;
+
+    const currentTotal = totalPrice;
+    const received = paymentMethod === 'Tunai'
+      ? Number(cashReceived || 0)
+      : currentTotal;
+
+    if (
+      paymentMethod === 'Tunai' &&
+      (!Number.isFinite(received) || received < currentTotal)
+    ) {
+      showToast('Nominal uang tunai kurang dari total tagihan!');
+      return;
+    }
+
+    const latestTables = getTables();
+    const selectedTableId = serviceType === 'Dine-in'
+      ? Number(tableId)
+      : null;
+
+    let tableObject = null;
+
+    if (serviceType === 'Dine-in') {
+      tableObject = latestTables.find(
+        (table) => table.id === selectedTableId
+      );
+
+      if (!tableObject || tableObject.status !== 'Kosong') {
+        setTables(latestTables);
+        const available = latestTables.find(
+          (table) => table.status === 'Kosong'
+        );
+        setTableId(available ? String(available.id) : '');
+        showToast(
+          'Pilih meja yang masih kosong, atau ganti ke bawa pulang.'
+        );
+        return;
+      }
+    }
+
+    // Validasi seluruh kebutuhan stok sebelum pemotongan.
+    const latestMenu = getMenu();
+    const requirements = new Map();
+
+    cart.forEach((item) => {
+      const current = requirements.get(item.itemId) || {
+        qty: 0,
+        nama: item.nama,
+      };
+      current.qty += item.qty * item.pengurangStok;
+      requirements.set(item.itemId, current);
+    });
+
+    for (const [itemId, requirement] of requirements.entries()) {
+      const target = latestMenu.find((item) => item.id === itemId);
+
+      if (
+        !target ||
+        target.stok == null ||
+        target.stok === '' ||
+        !Number.isFinite(Number(target.stok)) ||
+        Number(target.stok) < requirement.qty
+      ) {
+        showToast(
+          `Stok ${requirement.nama} belum tersedia atau tidak mencukupi!`
+        );
+        setMenu(latestMenu);
+        return;
+      }
+    }
+
+    try {
+      // Potong stok setelah semua item lolos validasi.
+      cart.forEach((cartItem) => {
+        const target = latestMenu.find(
+          (item) => item.id === cartItem.itemId
+        );
+        target.stok = Math.max(
+          0,
+          Number(
+            (
+              Number(target.stok) -
+              cartItem.qty * cartItem.pengurangStok
+            ).toFixed(4)
+          )
+        );
+      });
+
+      const now = new Date();
+      const orderId = generateOrderId();
+      const hasKitchenItem = cart.some((item) => item.perluMasak);
+
+      const newOrder = {
+        id: orderId,
+        waktu: now.toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        tanggal: now.toLocaleDateString('id-ID'),
+        layanan: serviceType,
+        meja: tableObject ? tableObject.nama : 'Takeaway',
+        mejaId: selectedTableId,
+        items: cart.map((item) => ({ ...item })),
+        total: currentTotal,
+        metodeBayar: paymentMethod,
+        bayar: received,
+        kembalian: received - currentTotal,
+        statusDapur: hasKitchenItem ? 'Menunggu' : 'Selesai',
+        kasir: getCurrentSession()?.nama || 'Kasir',
+      };
+
+      saveMenu(latestMenu);
+
+      const updatedOrders = [newOrder, ...getOrders()];
+      saveOrders(updatedOrders);
+
+      const updatedTables = latestTables.map((table) =>
+        tableObject && table.id === selectedTableId
+          ? { ...table, status: 'Terisi', orderId }
+          : table
+      );
+
+      if (tableObject) saveTables(updatedTables);
+
+      setMenu(latestMenu);
+      setOrders(updatedOrders);
+      setTables(updatedTables);
+
+      const nextAvailable = updatedTables.find(
+        (table) => table.status === 'Kosong'
+      );
+      setTableId(nextAvailable ? String(nextAvailable.id) : '');
+
+      setCart([]);
+      setCashReceived('');
+      setReceiptOrder(newOrder);
+
+      showToast(
+        hasKitchenItem
+          ? `Transaksi ${orderId} sukses & dikirim ke Dapur!`
+          : `Transaksi ${orderId} sukses!`
+      );
+    } catch (checkoutError) {
+      showToast(checkoutError.message || 'Gagal menyimpan transaksi.');
+      setMenu(getMenu());
+      setOrders(getOrders());
+      setTables(getTables());
+    }
   }
 
   function handleLogout() {
@@ -639,14 +806,129 @@ export default function CashierPage() {
                 </div>
               </div>
 
-              <p
-                style={{
-                  color: 'var(--text-muted)',
-                  fontSize: '0.82rem',
-                }}
+              <div className="form-group">
+                <label htmlFor="serviceType">Jenis Layanan & Meja</label>
+                <select
+                  id="serviceType"
+                  className="form-control"
+                  value={serviceType}
+                  onChange={(event) => setServiceType(event.target.value)}
+                >
+                  <option value="Dine-in">Dine-in (Makan di Foodcourt)</option>
+                  <option value="Takeaway">Takeaway / Bawa Pulang</option>
+                </select>
+              </div>
+
+              {serviceType === 'Dine-in' && (
+                <div className="form-group">
+                  <label htmlFor="tableSelect">Pilih Nomor Meja</label>
+                  <select
+                    id="tableSelect"
+                    className="form-control"
+                    value={tableId}
+                    onChange={(event) => setTableId(event.target.value)}
+                  >
+                    <option value="">Pilih meja tersedia</option>
+                    {tables.map((table) => (
+                      <option
+                        key={table.id}
+                        value={String(table.id)}
+                        disabled={table.status !== 'Kosong'}
+                      >
+                        {table.nama} — {table.status === 'Kosong'
+                          ? 'Tersedia'
+                          : `Terisi (${table.orderId})`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="form-group">
+                <label htmlFor="paymentMethod">Metode Pembayaran</label>
+                <select
+                  id="paymentMethod"
+                  className="form-control"
+                  value={paymentMethod}
+                  onChange={(event) => setPaymentMethod(event.target.value)}
+                >
+                  <option value="Tunai">Tunai (Cash)</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+              </div>
+
+              {paymentMethod === 'QRIS' && (
+                <div className="qris-payment-info show">
+                  <p>
+                    Minta pelanggan memindai QRIS dan pastikan pembayaran
+                    berhasil sebelum menyelesaikan transaksi.
+                  </p>
+                  <img
+                    src="/images/branding/qris-warkop.jpeg"
+                    alt="Kode QRIS pembayaran WARMINDO Tri Sekawan"
+                  />
+                  <div className="qris-payment-total">
+                    Total pembayaran: <strong>{formatRupiah(totalPrice)}</strong>
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === 'Tunai' && (
+                <div className="form-group">
+                  <label htmlFor="cashReceived">Uang Diterima (Rp)</label>
+                  <input
+                    id="cashReceived"
+                    type="number"
+                    min="0"
+                    step="1"
+                    className="form-control"
+                    placeholder="Contoh: 20000"
+                    value={cashReceived}
+                    onChange={(event) => setCashReceived(event.target.value)}
+                  />
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      marginTop: '0.4rem',
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    <span>Kembalian:</span>
+                    <strong
+                      style={{
+                        color:
+                          Number(cashReceived || 0) === 0
+                            ? 'var(--text-muted)'
+                            : Number(cashReceived || 0) < totalPrice
+                              ? 'var(--danger)'
+                              : 'var(--success)',
+                      }}
+                    >
+                      {Number(cashReceived || 0) === 0
+                        ? formatRupiah(0)
+                        : Number(cashReceived || 0) < totalPrice
+                          ? `Kurang ${formatRupiah(
+                              totalPrice - Number(cashReceived || 0)
+                            )}`
+                          : formatRupiah(
+                              Number(cashReceived || 0) - totalPrice
+                            )}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              <button
+                id="checkoutBtn"
+                type="button"
+                className="btn btn-primary"
+                style={{ width: '100%', padding: '0.75rem' }}
+                onClick={handleCheckout}
+                disabled={cart.length === 0}
               >
-                Pengaturan pembayaran dan checkout akan diaktifkan pada tahap berikutnya.
-              </p>
+                Bayar & Kirim Pesanan
+              </button>
             </aside>
           </div>
         </section>
@@ -743,6 +1025,7 @@ export default function CashierPage() {
                     <th>Detail Item</th>
                     <th>Total</th>
                     <th>Status Dapur</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
 
@@ -750,7 +1033,7 @@ export default function CashierPage() {
                   {orders.length === 0 ? (
                     <tr>
                       <td
-                        colSpan="6"
+                        colSpan="7"
                         style={{
                           textAlign: 'center',
                           color: 'var(--text-muted)',
@@ -801,6 +1084,19 @@ export default function CashierPage() {
                               {order.statusDapur}
                             </span>
                           </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-outline"
+                              style={{
+                                padding: '0.3rem 0.65rem',
+                                fontSize: '0.8rem',
+                              }}
+                              onClick={() => setReceiptOrder(order)}
+                            >
+                              Struk
+                            </button>
+                          </td>
                         </tr>
                       );
                     })
@@ -818,6 +1114,13 @@ export default function CashierPage() {
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
           onConfirm={handleVariantConfirm}
+        />
+      )}
+
+      {receiptOrder && (
+        <ReceiptModal
+          order={receiptOrder}
+          onClose={() => setReceiptOrder(null)}
         />
       )}
 
