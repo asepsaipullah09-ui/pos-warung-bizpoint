@@ -18,6 +18,7 @@ import {
 } from '../../services/authService';
 
 import MenuFormModal from '../../features/inventory/MenuFormModal';
+import RestockModal from '../../features/inventory/RestockModal';
 
 import '../../styles/legacy/global.css';
 import '../../styles/legacy/kasir.css';
@@ -72,6 +73,7 @@ export default function OwnerPage() {
   const [error, setError] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [restockingItem, setRestockingItem] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -195,6 +197,67 @@ export default function OwnerPage() {
   function closeForm() {
     setFormOpen(false);
     setEditingItem(null);
+  }
+
+  function openRestockForm(item) {
+    if (
+      item.stok == null ||
+      item.stok === '' ||
+      !Number.isFinite(Number(item.stok))
+    ) {
+      window.alert(
+        'Stok barang belum diverifikasi. Silakan edit barang dan masukkan stok fisik aktual terlebih dahulu.'
+      );
+      return;
+    }
+
+    setRestockingItem(item);
+  }
+
+  function closeRestockForm() {
+    setRestockingItem(null);
+  }
+
+  function handleRestock(amount) {
+    try {
+      if (!restockingItem) return;
+
+      const currentItem = menu.find(
+        (entry) => entry.id === restockingItem.id
+      );
+
+      if (
+        !currentItem ||
+        currentItem.stok == null ||
+        !Number.isFinite(Number(currentItem.stok))
+      ) {
+        window.alert('Data stok barang tidak valid.');
+        closeRestockForm();
+        return;
+      }
+
+      const updatedMenu = menu.map((entry) => {
+        if (entry.id !== restockingItem.id) return entry;
+
+        return {
+          ...entry,
+          stok: Number(
+            (Number(entry.stok) + amount).toFixed(6)
+          ),
+          status: 'Aktif',
+        };
+      });
+
+      saveMenu(updatedMenu);
+      setMenu(updatedMenu);
+      closeRestockForm();
+
+      window.alert('Stok barang berhasil ditambahkan.');
+    } catch (saveError) {
+      window.alert(
+        saveError.message || 'Gagal menyimpan penambahan stok.'
+      );
+    }
   }
 
   function handleSaveMenu(payload) {
@@ -480,13 +543,29 @@ export default function OwnerPage() {
                             </span>
                           </td>
                           <td>
-                            <button
-                              type="button"
-                              className="btn btn-outline"
-                              onClick={() => openEditForm(item)}
+                            <div
+                              style={{
+                                display: 'flex',
+                                gap: '6px',
+                                flexWrap: 'wrap',
+                              }}
                             >
-                              Edit
-                            </button>
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                onClick={() => openRestockForm(item)}
+                              >
+                                + Stok
+                              </button>
+
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                onClick={() => openEditForm(item)}
+                              >
+                                Edit
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -588,6 +667,15 @@ export default function OwnerPage() {
           item={editingItem}
           onClose={closeForm}
           onSave={handleSaveMenu}
+        />
+      )}
+
+      {restockingItem && (
+        <RestockModal
+          key={restockingItem.id}
+          item={restockingItem}
+          onClose={closeRestockForm}
+          onSave={handleRestock}
         />
       )}
     </>
