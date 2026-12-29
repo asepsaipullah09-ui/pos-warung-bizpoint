@@ -6,6 +6,7 @@ import {
   getMenu,
   saveMenu,
   getOrders,
+  resetAllData,
   getMenuImageUrl,
   getMenuFallbackImagePath,
   formatRupiah,
@@ -260,6 +261,42 @@ export default function OwnerPage() {
     }
   }
 
+  function handleResetData() {
+    const confirmed = window.confirm(
+      'PERINGATAN: Reset Data Awal akan menghapus seluruh transaksi, perubahan stok, data produk, bahan baku, dan status meja saat ini.\\n\\nSemua data akan dikembalikan ke kondisi awal. Tindakan ini tidak dapat dibatalkan.\\n\\nApakah kamu yakin ingin melanjutkan?'
+    );
+
+    if (!confirmed) return;
+
+    const confirmationText = window.prompt(
+      'Ketik RESET untuk mengonfirmasi pengembalian seluruh data ke kondisi awal:'
+    );
+
+    if (confirmationText !== 'RESET') {
+      window.alert('Reset dibatalkan. Tidak ada data yang diubah.');
+      return;
+    }
+
+    try {
+      resetAllData();
+
+      setMenu(getMenu());
+      setOrders(getOrders());
+
+      setCategory('Semua');
+      setKeyword('');
+      setActiveTab('inventory');
+
+      window.alert(
+        'Data aplikasi berhasil dikembalikan ke kondisi awal.'
+      );
+    } catch (resetError) {
+      window.alert(
+        resetError.message || 'Gagal mengembalikan data awal.'
+      );
+    }
+  }
+
   function handleDeleteMenu(item) {
     const usedInTransaction = orders.some((order) =>
       (order.items || []).some(
@@ -477,6 +514,18 @@ export default function OwnerPage() {
                 }}
               >
                 <p>{filteredMenu.length} dari {menu.length} produk</p>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{
+                    color: '#dc2626',
+                    borderColor: '#dc2626',
+                  }}
+                  onClick={handleResetData}
+                >
+                  Reset Data Awal
+                </button>
+
                 <button
                   type="button"
                   className="btn btn-primary"
