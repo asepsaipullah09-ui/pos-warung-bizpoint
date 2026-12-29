@@ -260,6 +260,42 @@ export default function OwnerPage() {
     }
   }
 
+  function handleDeleteMenu(item) {
+    const usedInTransaction = orders.some((order) =>
+      (order.items || []).some(
+        (orderItem) => orderItem.itemId === item.id
+      )
+    );
+
+    if (usedInTransaction) {
+      window.alert(
+        `Barang "${item.nama}" sudah tercatat dalam transaksi. Barang tidak dapat dihapus agar riwayat penjualan tetap terjaga. Ubah statusnya menjadi Tidak Dijual jika diperlukan.`
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Apakah kamu yakin ingin menghapus barang "${item.nama}" (${item.id})?\\n\\nData barang yang dihapus tidak dapat dikembalikan.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const updatedMenu = menu.filter(
+        (entry) => entry.id !== item.id
+      );
+
+      saveMenu(updatedMenu);
+      setMenu(updatedMenu);
+
+      window.alert('Barang berhasil dihapus.');
+    } catch (deleteError) {
+      window.alert(
+        deleteError.message || 'Gagal menghapus barang.'
+      );
+    }
+  }
+
   function handleSaveMenu(payload) {
     try {
       let updatedMenu;
@@ -564,6 +600,18 @@ export default function OwnerPage() {
                                 onClick={() => openEditForm(item)}
                               >
                                 Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                style={{
+                                  color: '#dc2626',
+                                  borderColor: '#dc2626',
+                                }}
+                                onClick={() => handleDeleteMenu(item)}
+                              >
+                                Hapus
                               </button>
                             </div>
                           </td>
