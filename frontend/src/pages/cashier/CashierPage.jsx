@@ -57,6 +57,7 @@ export default function CashierPage() {
   const [tableId, setTableId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Tunai');
   const [cashReceived, setCashReceived] = useState('');
+  const [qrisConfirmed, setQrisConfirmed] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState(null);
   const [toast, setToast] = useState('');
   const [loading, setLoading] = useState(true);
@@ -283,6 +284,7 @@ export default function CashierPage() {
   function clearCart() {
     setCart([]);
     setCashReceived('');
+    setQrisConfirmed(false);
   }
 
   function handleCheckout() {
@@ -292,6 +294,13 @@ export default function CashierPage() {
     const received = paymentMethod === 'Tunai'
       ? Number(cashReceived || 0)
       : currentTotal;
+
+    if (paymentMethod === 'QRIS' && !qrisConfirmed) {
+      showToast(
+        'Pastikan pembayaran QRIS diterima dan centang konfirmasi terlebih dahulu.'
+      );
+      return;
+    }
 
     if (
       paymentMethod === 'Tunai' &&
@@ -421,6 +430,7 @@ export default function CashierPage() {
 
       setCart([]);
       setCashReceived('');
+      setQrisConfirmed(false);
       setReceiptOrder(newOrder);
 
       showToast(
@@ -850,7 +860,10 @@ export default function CashierPage() {
                   id="paymentMethod"
                   className="form-control"
                   value={paymentMethod}
-                  onChange={(event) => setPaymentMethod(event.target.value)}
+                  onChange={(event) => {
+                    setPaymentMethod(event.target.value);
+                    setQrisConfirmed(false);
+                  }}
                 >
                   <option value="Tunai">Tunai (Cash)</option>
                   <option value="QRIS">QRIS</option>
@@ -870,6 +883,29 @@ export default function CashierPage() {
                   <div className="qris-payment-total">
                     Total pembayaran: <strong>{formatRupiah(totalPrice)}</strong>
                   </div>
+
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '0.5rem',
+                      textAlign: 'left',
+                      marginTop: '0.85rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={qrisConfirmed}
+                      onChange={(event) =>
+                        setQrisConfirmed(event.target.checked)
+                      }
+                    />
+                    <span>
+                      Saya sudah memastikan pembayaran QRIS berhasil
+                      diterima.
+                    </span>
+                  </label> 
                 </div>
               )}
 
